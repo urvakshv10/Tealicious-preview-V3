@@ -1,0 +1,3395 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060C0E">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Tealicious · Executive Admin Console</title>
+  <link rel="icon" type="image/png" href="./assets/logo_v3.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --gold: #D4AF37;
+      --gold-light: #FFE28A;
+      --gold-glow: rgba(212, 175, 55, 0.4);
+      --bg-dark: #060C0E;
+      --panel-bg: rgba(14, 22, 26, 0.78);
+      --card-border: rgba(212, 175, 55, 0.28);
+      --font-brand: 'Cinzel', serif;
+      --font-display: 'Plus Jakarta Sans', sans-serif;
+      --font-ui: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      background-color: var(--bg-dark);
+      color: #FFFFFF;
+      min-height: 100vh;
+      padding-bottom: 80px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient Canvas */
+    .admin-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: radial-gradient(circle at 15% 15%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(212, 175, 55, 0.06) 0%, transparent 50%),
+        linear-gradient(180deg, #060C0E 0%, #0A1215 100%);
+      pointer-events: none;
+    }
+
+    /* Glass Panels */
+    .glass-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), 0 0 20px rgba(212, 175, 55, 0.04);
+    }
+
+    .glass-card-subtle {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      transition: all 0.25s ease;
+    }
+
+    .glass-card-subtle:hover {
+      border-color: rgba(212, 175, 55, 0.45);
+      background: rgba(255, 255, 255, 0.055);
+    }
+
+    /* Form Elements */
+    .form-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: var(--font-ui);
+      font-size: 13.5px;
+      color: #FFFFFF;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.35);
+    }
+
+    .form-input::placeholder,
+    .form-textarea::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    /* Buttons */
+    .btn-gold {
+      background: linear-gradient(135deg, #ECC86B 0%, #D4AF37 50%, #AA820A 100%);
+      color: #060C0E;
+      font-weight: 700;
+      font-size: 13.5px;
+      letter-spacing: 0.04em;
+      padding: 10px 20px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(212, 175, 55, 0.35);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.5);
+      filter: brightness(1.06);
+    }
+
+    .btn-gold:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(212, 175, 55, 0.5);
+      color: var(--gold-light);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #F87171;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.3);
+      color: #FFFFFF;
+      border-color: #EF4444;
+    }
+
+    /* Nav Tabs */
+    .admin-tab-btn {
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: rgba(255, 255, 255, 0.65);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .admin-tab-btn:hover {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .admin-tab-btn.active {
+      color: #060C0E;
+      background: linear-gradient(135deg, #ECC86B 0%, #D4AF37 100%);
+      border-color: var(--gold);
+      box-shadow: 0 4px 16px rgba(212, 175, 55, 0.35);
+    }
+
+    /* State Toggle Pill Switch */
+    .state-switch-container {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .state-switch-btn {
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      border: none;
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255, 255, 255, 0.6);
+      background: transparent;
+    }
+
+    .state-switch-btn.active.open-mode {
+      background: rgba(34, 197, 94, 0.22);
+      color: #4ADE80;
+      border: 1px solid rgba(74, 222, 128, 0.6);
+      box-shadow: 0 0 16px rgba(74, 222, 128, 0.35);
+    }
+
+    .state-switch-btn.active.prepping-mode {
+      background: rgba(56, 189, 248, 0.22);
+      color: #38BDF8;
+      border: 1px solid rgba(56, 189, 248, 0.6);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+    }
+
+    .state-switch-btn.active.closed-mode {
+      background: rgba(245, 158, 11, 0.25);
+      color: #FBBF24;
+      border: 1px solid rgba(245, 158, 11, 0.6);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.35);
+    }
+
+    /* Segmented 3-Option Button Controller */
+    .status-option-btn {
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(255, 255, 255, 0.65);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.25s ease;
+    }
+
+    .status-option-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    .status-option-btn.active.open-mode {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.3) 0%, rgba(34, 197, 94, 0.15) 100%);
+      border-color: rgba(74, 222, 128, 0.85);
+      color: #4ADE80;
+      box-shadow: 0 0 18px rgba(74, 222, 128, 0.35);
+    }
+
+    .status-option-btn.active.prepping-mode {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.3) 0%, rgba(56, 189, 248, 0.15) 100%);
+      border-color: rgba(56, 189, 248, 0.85);
+      color: #38BDF8;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+    }
+
+    .status-option-btn.active.closed-mode {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.3) 0%, rgba(245, 158, 11, 0.15) 100%);
+      border-color: rgba(245, 158, 11, 0.85);
+      color: #FBBF24;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
+    }
+
+    /* Pulse Dot */
+    .status-live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .dot-green {
+      background: #4ADE80;
+      box-shadow: 0 0 10px #4ADE80;
+      animation: livePulseGreen 2s infinite;
+    }
+
+    .dot-cyan {
+      background: #38BDF8;
+      box-shadow: 0 0 10px #38BDF8;
+      animation: livePulseCyan 2s infinite;
+    }
+
+    .dot-amber {
+      background: #F59E0B;
+      box-shadow: 0 0 10px #F59E0B;
+      animation: livePulseAmber 2s infinite;
+    }
+
+    @keyframes livePulseGreen {
+      0% {
+        box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+      }
+
+      70% {
+        box-shadow: 0 0 0 9px rgba(74, 222, 128, 0);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
+      }
+    }
+
+    @keyframes livePulseCyan {
+      0% {
+        box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7);
+      }
+
+      70% {
+        box-shadow: 0 0 0 9px rgba(56, 189, 248, 0);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(56, 189, 248, 0);
+      }
+    }
+
+    @keyframes livePulseAmber {
+      0% {
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+      }
+
+      70% {
+        box-shadow: 0 0 0 9px rgba(245, 158, 11, 0);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+      }
+    }
+
+    /* Tag Badges */
+    .badge-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      color: var(--gold-light);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.18s ease;
+    }
+
+    .badge-chip.selected {
+      background: var(--gold);
+      color: #060C0E;
+      border-color: #FFE28A;
+    }
+
+    /* Custom Dropzone */
+    .upload-dropzone {
+      border: 2px dashed rgba(212, 175, 55, 0.38);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .upload-dropzone:hover,
+    .upload-dropzone.dragover {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.08);
+    }
+
+    /* Quick Price Table */
+    .price-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 8px;
+    }
+
+    .price-table th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.55);
+      font-weight: 700;
+      padding: 8px 14px;
+      text-align: left;
+    }
+
+    .price-table tr.row-item {
+      background: rgba(255, 255, 255, 0.03);
+      transition: background 0.2s ease;
+    }
+
+    .price-table tr.row-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .price-table td {
+      padding: 12px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .price-table td:first-child {
+      border-left: 1px solid rgba(255, 255, 255, 0.06);
+      border-top-left-radius: 12px;
+      border-bottom-left-radius: 12px;
+    }
+
+    .price-table td:last-child {
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      border-top-right-radius: 12px;
+      border-bottom-right-radius: 12px;
+    }
+
+    /* Admin Orders & Kitchen Fulfillment Suite */
+    .order-card-incoming {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(14, 22, 26, 0.88) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 18px;
+      padding: 20px;
+      transition: all 0.25s ease;
+    }
+
+    .order-card-incoming:hover {
+      border-color: rgba(245, 158, 11, 0.6);
+      box-shadow: 0 8px 30px rgba(245, 158, 11, 0.12);
+    }
+
+    .order-card-delivered {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.05) 0%, rgba(14, 22, 26, 0.88) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 18px;
+      padding: 20px;
+      transition: all 0.25s ease;
+    }
+
+    .order-card-delivered:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 8px 30px rgba(56, 189, 248, 0.1);
+    }
+
+    .order-card-confirmed {
+      background: linear-gradient(135deg, rgba(74, 222, 128, 0.06) 0%, rgba(14, 22, 26, 0.88) 100%);
+      border: 1px solid rgba(74, 222, 128, 0.3);
+      border-radius: 18px;
+      padding: 20px;
+      transition: all 0.25s ease;
+    }
+
+    .order-card-confirmed:hover {
+      border-color: rgba(74, 222, 128, 0.55);
+      box-shadow: 0 8px 30px rgba(74, 222, 128, 0.1);
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(255, 255, 255, 0.65);
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    .check-pill:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+    }
+
+    .check-pill.checked {
+      background: rgba(74, 222, 128, 0.2);
+      border-color: rgba(74, 222, 128, 0.6);
+      color: #4ADE80;
+    }
+
+    .tally-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      font-size: 13px;
+      transition: all 0.2s ease;
+    }
+
+    .tally-chip:hover {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.06);
+    }
+
+    /* Toast Notification */
+    #admin-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: rgba(14, 24, 28, 0.94);
+      border: 1px solid var(--gold);
+      color: #FFFFFF;
+      padding: 12px 22px;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 16px rgba(212, 175, 55, 0.3);
+      font-size: 13.5px;
+      font-weight: 600;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(100px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+    }
+
+    #admin-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 650px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #0C1518;
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
+      transform: scale(0.95);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-overlay.active .modal-card {
+      transform: scale(1);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="admin-bg"></div>
+
+  <!-- Top Fixed Header -->
+  <header class="sticky top-0 z-50 px-4 sm:px-8 py-3.5 border-b border-white/10 bg-[#060C0E]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <!-- Brand / Console Header -->
+      <div class="flex items-center gap-3.5 w-full sm:w-auto justify-between sm:justify-start">
+        <a href="index.html" class="flex items-center gap-3 group">
+          <img src="./assets/logo_v3.png" alt="Tealicious Logo"
+            class="w-10 h-10 object-contain drop-shadow-[0_2px_10px_rgba(212,175,55,0.5)] group-hover:scale-105 transition-transform" />
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-['Cinzel'] font-bold text-lg text-white tracking-widest">TEALICIOUS</span>
+              <span
+                class="text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded bg-[#D4AF37]/20 text-[#FFE28A] border border-[#D4AF37]/40">Console</span>
+            </div>
+            <p class="text-[10.5px] font-semibold text-white/50 tracking-wider">Executive Store &amp; Menu Manager</p>
+          </div>
+        </a>
+
+        <!-- Direct Link to Customer Web App (Mobile) -->
+        <a href="index.html" target="_blank"
+          class="sm:hidden text-xs font-bold text-[#FFE28A] flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10">
+          <span>App</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" />
+          </svg>
+        </a>
+      </div>
+
+      <!-- Quick Master Status Switch -->
+      <div class="flex items-center gap-4">
+        <div class="state-switch-container">
+          <button type="button" id="switch-open-orders" class="state-switch-btn active open-mode"
+            onclick="setStoreMode('accepting')">
+            <span class="status-live-dot dot-green"></span>
+            <span>Accepting</span>
+          </button>
+          <button type="button" id="switch-prepping-orders" class="state-switch-btn" onclick="setStoreMode('prepping')">
+            <span class="status-live-dot dot-cyan"></span>
+            <span>Prepping Delivery</span>
+          </button>
+          <button type="button" id="switch-closed-orders" class="state-switch-btn" onclick="setStoreMode('closed')">
+            <span class="status-live-dot dot-amber"></span>
+            <span>Closed</span>
+          </button>
+        </div>
+
+        <!-- Customer App Link (Desktop) -->
+        <a href="index.html" target="_blank" class="hidden sm:inline-flex btn-secondary text-xs">
+          <span>Open Customer App</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" />
+          </svg>
+        </a>
+        <button type="button" class="btn-danger text-xs hidden sm:inline-flex" onclick="lockAdminConsole()">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <span>Lock Console</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Wrapper -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-8 mt-6">
+
+    <!-- Status Alert Ribbon -->
+    <div id="live-status-ribbon"
+      class="glass-panel p-4 mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-l-4 border-l-[#4ADE80]">
+      <div class="flex items-center gap-3">
+        <div id="ribbon-dot" class="status-live-dot dot-green w-3 h-3"></div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="ribbon-title" class="font-bold text-white text-sm">Store Status: Currently Accepting Weekend
+              Orders</span>
+            <span
+              class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Live
+              Sync</span>
+          </div>
+          <p id="ribbon-subtitle" class="text-xs text-white/60 mt-0.5">Customers can freely select items, customize
+            preferences, and proceed to checkout.</p>
+        </div>
+      </div>
+      <div
+        class="flex items-center gap-2 text-xs font-semibold text-[#FFE28A] bg-black/40 px-3.5 py-1.5 rounded-xl border border-white/10 self-stretch sm:self-auto justify-center">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <span id="sync-status-indicator">Connected to Web App</span>
+      </div>
+    </div>
+
+    <!-- Tabs Navigation Header -->
+    <div class="flex items-center gap-2 overflow-x-auto pb-2 border-b border-white/10 scrollbar-none mb-6">
+      <button type="button" class="admin-tab-btn active" data-tab="tab-overview"
+        onclick="switchAdminTab('tab-overview')">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z" />
+        </svg>
+        <span>Store &amp; Order Status</span>
+      </button>
+      <button type="button" class="admin-tab-btn" data-tab="tab-prices" onclick="switchAdminTab('tab-prices')">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="1" x2="12" y2="23" />
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+        </svg>
+        <span>Quick Price Editor</span>
+      </button>
+      <button type="button" class="admin-tab-btn" data-tab="tab-products" onclick="switchAdminTab('tab-products')">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2l9 4.9V17L12 22l-9-5V6.9L12 2z" />
+          <path d="M12 22V12" />
+          <path d="M21 7l-9 5-9-5" />
+        </svg>
+        <span>Menu &amp; Products</span>
+      </button>
+      <button type="button" class="admin-tab-btn" data-tab="tab-societies" onclick="switchAdminTab('tab-societies')">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
+        <span>Societies &amp; Delivery</span>
+      </button>
+      <button type="button" class="admin-tab-btn" data-tab="tab-orders" onclick="switchAdminTab('tab-orders')">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
+          <polyline points="10 9 9 9 8 9" />
+        </svg>
+        <span>Live Orders</span>
+      </button>
+      <button type="button" class="admin-tab-btn" data-tab="tab-sheets" onclick="switchAdminTab('tab-sheets')">
+        <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="8" y1="13" x2="16" y2="13" />
+          <line x1="8" y1="17" x2="16" y2="17" />
+          <polyline points="10 9 9 9 8 9" />
+        </svg>
+        <span class="text-emerald-300 font-bold">Google Sheets Sync</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: STORE & ORDER STATUS -->
+    <section id="tab-overview" class="admin-tab-content space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Primary Status Controller -->
+        <div class="glass-panel p-6 lg:col-span-2">
+          <h3 class="font-['Cinzel'] font-bold text-lg text-white mb-2">Web App State Configuration</h3>
+          <p class="text-xs text-white/60 mb-6">Instantly toggle whether customer orders are actively accepted or closed
+            this week across the web application.</p>
+
+          <div class="space-y-6">
+            <div
+              class="p-5 rounded-2xl bg-black/40 border border-white/10 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-4">
+              <div>
+                <div class="font-bold text-white text-base">Store Order Status</div>
+                <p class="text-xs text-white/50 mt-1 max-w-md">Control customer ordering workflow: accept live orders,
+                  pause for kitchen prep &amp; delivery, or close for the week.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" id="btn-status-accepting" class="status-option-btn open-mode active"
+                  onclick="setStoreMode('accepting')">
+                  <span class="status-live-dot dot-green"></span>
+                  <span>Accepting Orders</span>
+                </button>
+                <button type="button" id="btn-status-prepping" class="status-option-btn prepping-mode"
+                  onclick="setStoreMode('prepping')">
+                  <span class="status-live-dot dot-cyan"></span>
+                  <span>Prepping Orders for Delivery</span>
+                </button>
+                <button type="button" id="btn-status-closed" class="status-option-btn closed-mode"
+                  onclick="setStoreMode('closed')">
+                  <span class="status-live-dot dot-amber"></span>
+                  <span>Closed This Week</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label">Closed State Announcement / Notice</label>
+              <textarea id="input-closed-notice" rows="2" class="form-textarea"
+                placeholder="e.g. Orders are closed this week. Kitchen reopens next Saturday!"></textarea>
+              <p class="text-[11px] text-white/40 mt-1.5">Displayed prominently to customers on the top banner and menu
+                when ordering is paused.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div>
+                <label class="form-label">Free Delivery Threshold (₹)</label>
+                <input type="number" id="input-free-delivery" class="form-input" placeholder="0 (0 = disabled)" min="0"
+                  step="10">
+                <p class="text-[11px] text-white/40 mt-1.5">Orders above this amount automatically receive ₹0 delivery
+                  fee at checkout.</p>
+              </div>
+              <div>
+                <label class="form-label">Standard Default Delivery Fee (₹)</label>
+                <input type="number" id="input-default-delivery" class="form-input" placeholder="50" min="0" step="10">
+                <p class="text-[11px] text-white/40 mt-1.5">Default fee applied when general delivery area is chosen.
+                </p>
+              </div>
+            </div>
+
+            <div class="pt-2 flex justify-end">
+              <button type="button" class="btn-gold" onclick="saveStoreSettings()">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                  <polyline points="17 21 17 13 7 13 7 21" />
+                  <polyline points="7 3 7 8 15 8" />
+                </svg>
+                <span>Save Store Settings</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Web App Status Preview -->
+        <div class="glass-panel p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="font-['Cinzel'] font-bold text-lg text-white mb-2">Customer Preview</h3>
+            <p class="text-xs text-white/60 mb-4">How your store status banner looks inside the customer header:</p>
+
+            <div class="p-4 rounded-xl bg-black/60 border border-white/10 mb-4">
+              <div class="text-[10px] uppercase font-bold text-white/40 mb-2">Customer Header Preview</div>
+              <div id="preview-banner-box"
+                class="flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/30 bg-[#101A1C]/90 w-fit">
+                <div id="preview-dot" class="w-2 h-2 rounded-full bg-[#4ADE80] shadow-[0_0_8px_#4ADE80]"></div>
+                <span id="preview-text" class="text-xs font-bold uppercase tracking-wider text-white">Accepting
+                  Orders</span>
+              </div>
+
+              <div id="preview-notice-box"
+                class="mt-4 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs hidden">
+                <strong>Notice:</strong> <span id="preview-notice-text">Orders are closed this week. Browsing mode
+                  only.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-white/10">
+            <div class="text-xs font-medium text-white/60 mb-3">Sync with Web App:</div>
+            <button type="button" class="btn-secondary w-full justify-center" onclick="forceSync()">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2" />
+              </svg>
+              <span>Broadcast Instant Sync to Open Tabs</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TAB 2: QUICK PRICE EDITOR -->
+    <section id="tab-prices" class="admin-tab-content space-y-6 hidden">
+      <div class="glass-panel p-6">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h3 class="font-['Cinzel'] font-bold text-lg text-white">Quick Price Editor</h3>
+            <p class="text-xs text-white/60 mt-0.5">Update prices for all products in 1 table. Changes apply immediately
+              to cart &amp; checkout.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <button type="button" class="btn-gold" onclick="saveAllPrices()">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+              </svg>
+              <span>Save All Prices</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="price-table">
+            <thead>
+              <tr>
+                <th style="width: 70px;">Item</th>
+                <th>Product Details</th>
+                <th style="width: 140px;">Category</th>
+                <th style="width: 130px;">Current Price</th>
+                <th style="width: 160px;">New Price (₹)</th>
+                <th style="width: 130px;">Stock</th>
+              </tr>
+            </thead>
+            <tbody id="quick-price-tbody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-6 flex justify-between items-center pt-4 border-t border-white/10">
+          <span class="text-xs text-white/50">Tip: Press Enter in any price box to save instantly.</span>
+          <button type="button" class="btn-gold" onclick="saveAllPrices()">
+            <span>Save All Prices</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MENU & PRODUCTS -->
+    <section id="tab-products" class="admin-tab-content space-y-6 hidden">
+      <!-- Header with Add Product button -->
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="font-['Cinzel'] font-bold text-xl text-white">Menu &amp; Product Catalog</h3>
+          <p class="text-xs text-white/60 mt-0.5">Manage items, tags, dual stack preferences, upload photos and control
+            availability.</p>
+        </div>
+        <button type="button" class="btn-gold" onclick="openProductModal()">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>Add New Product</span>
+        </button>
+      </div>
+
+      <!-- Product Cards Grid -->
+      <div id="products-catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Dynamically generated product cards -->
+      </div>
+    </section>
+
+    <!-- TAB 5: LIVE ORDERS & KITCHEN FULFILLMENT -->
+    <section id="tab-orders" class="admin-tab-content space-y-6 hidden">
+
+      <!-- Executive KPI & Action Bar -->
+      <div class="glass-panel p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-3">
+              <h3 class="font-['Cinzel'] font-bold text-2xl text-white">Kitchen &amp; Delivery Console</h3>
+              <span
+                class="text-[10.5px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-[#D4AF37]/20 text-[#FFE28A] border border-[#D4AF37]/40">Live
+                Sync</span>
+            </div>
+            <p class="text-xs text-white/60 mt-1">Confirm incoming orders, review kitchen production batch list, and
+              track packing &amp; delivery.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" class="btn-gold text-xs shadow-lg" onclick="downloadDeliveryManifest()">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Download Packing &amp; Delivery List (CSV)</span>
+            </button>
+            <button type="button" class="btn-secondary text-xs" onclick="fetchLiveOrders()">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2" />
+              </svg>
+              <span>Refresh</span>
+            </button>
+            <button type="button" class="btn-danger text-xs py-2 px-3" onclick="clearAllOrders()"
+              title="Clear all orders to test fresh incoming orders">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+              </svg>
+              <span>Clear Orders</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Metrics Summary Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-5 border-t border-white/10">
+          <div class="p-3.5 rounded-xl bg-black/40 border border-amber-500/30">
+            <div class="text-[10.5px] font-bold text-amber-400 uppercase tracking-wider">📥 Incoming Awaiting
+              Confirmation</div>
+            <div id="stat-incoming-count" class="font-['JetBrains_Mono'] font-extrabold text-2xl text-white mt-1">0
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-black/40 border border-emerald-500/30">
+            <div class="text-[10.5px] font-bold text-emerald-400 uppercase tracking-wider">📦 This Week's Confirmed
+            </div>
+            <div id="stat-confirmed-count" class="font-['JetBrains_Mono'] font-extrabold text-2xl text-white mt-1">0
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-black/40 border border-[#D4AF37]/30">
+            <div class="text-[10.5px] font-bold text-[#FFE28A] uppercase tracking-wider">☕ Total Units to Prepare</div>
+            <div id="stat-units-count" class="font-['JetBrains_Mono'] font-extrabold text-2xl text-white mt-1">0</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-black/40 border border-sky-500/30">
+            <div class="text-[10.5px] font-bold text-sky-400 uppercase tracking-wider">🏁 Completed Delivered</div>
+            <div id="stat-delivered-count" class="font-['JetBrains_Mono'] font-extrabold text-2xl text-white mt-1">0
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kitchen Batch Production Tally ("checking the list of products that have to created and packed and delivered") -->
+      <div class="glass-panel p-6 border-l-4 border-l-[#D4AF37]">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h4 class="font-['Cinzel'] font-bold text-lg text-white">Kitchen Batch Production Tally</h4>
+              <span
+                class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#D4AF37]/20 text-[#FFE28A] border border-[#D4AF37]/40">Aggregated
+                Items</span>
+            </div>
+            <p class="text-xs text-white/60 mt-0.5">Summary of all handcrafted chai brews and artisanal bakes required
+              for this week's confirmed orders.</p>
+          </div>
+          <button type="button" class="text-xs font-bold text-[#FFE28A] hover:underline"
+            onclick="toggleKitchenTallyCollapse()">
+            <span id="tally-toggle-label">Hide Tally</span>
+          </button>
+        </div>
+
+        <div id="kitchen-tally-panel" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+          <!-- Dynamically populated tally chips -->
+        </div>
+      </div>
+
+      <!-- Section 1: Incoming Orders (Awaiting Admin Confirmation) -->
+      <div class="glass-panel p-6">
+        <div class="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h4 class="font-['Cinzel'] font-bold text-xl text-amber-300">📥 Incoming Orders</h4>
+              <span id="badge-incoming-count"
+                class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">0</span>
+            </div>
+            <p class="text-xs text-white/60 mt-0.5">Orders placed by customers. Verify payment status and click "Confirm
+              &amp; Kitchen Accept" to move to This Week's Orders.</p>
+          </div>
+        </div>
+
+        <div id="incoming-orders-container" class="space-y-4">
+          <!-- Dynamically populated incoming orders -->
+        </div>
+      </div>
+
+      <!-- Section 2: This Week's Orders (Confirmed, Production, Packing & Delivery) -->
+      <div class="glass-panel p-6">
+        <div class="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h4 class="font-['Cinzel'] font-bold text-xl text-emerald-400">📦 This Week's Orders (Production, Packing
+                &amp; Delivery)</h4>
+              <span id="badge-confirmed-count"
+                class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">0</span>
+            </div>
+            <p class="text-xs text-white/60 mt-0.5">Confirmed by admin. Track kitchen acceptance, packing, delivery, and
+              payment checklist.</p>
+          </div>
+        </div>
+
+        <div id="confirmed-orders-container" class="space-y-4">
+          <!-- Dynamically populated confirmed orders -->
+        </div>
+      </div>
+
+      <!-- Section 3: Past Delivered Orders (Older Weeks / Completed Archive) -->
+      <div class="glass-panel p-6 border-l-4 border-l-sky-400">
+        <div class="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h4 class="font-['Cinzel'] font-bold text-xl text-sky-400">🏁 Completed &amp; Delivered Orders (Archive)
+              </h4>
+              <span id="badge-delivered-count"
+                class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40">0</span>
+            </div>
+            <p class="text-xs text-white/60 mt-0.5">Orders successfully delivered and served. Preserved for customer
+              re-ordering history and revenue reconciliation.</p>
+          </div>
+          <button type="button" class="text-xs font-bold text-[#FFE28A] hover:underline"
+            onclick="toggleDeliveredCollapse()">
+            <span id="delivered-toggle-label">Hide Archive</span>
+          </button>
+        </div>
+
+        <div id="delivered-orders-container" class="space-y-4">
+          <!-- Dynamically populated delivered orders -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- TAB 4: SOCIETIES & DELIVERY -->
+    <section id="tab-societies" class="admin-tab-content space-y-6 hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Society Table List -->
+        <div class="glass-panel p-6 lg:col-span-2">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-['Cinzel'] font-bold text-lg text-white">Residential Societies &amp; Drop Zones</h3>
+              <p class="text-xs text-white/60 mt-0.5">Manage delivery fees per society. Automatically populates the
+                customer checkout dropdown.</p>
+            </div>
+            <button type="button" class="btn-gold text-xs" onclick="saveSocietiesList()">
+              <span>Save All Fees</span>
+            </button>
+          </div>
+
+          <div class="space-y-3" id="societies-list-container">
+            <!-- Dynamically populated society rows -->
+          </div>
+        </div>
+
+        <!-- Add New Society Card -->
+        <div class="glass-panel p-6">
+          <h3 class="font-['Cinzel'] font-bold text-lg text-white mb-1">Add New Society</h3>
+          <p class="text-xs text-white/60 mb-5">Add a new residential complex or neighborhood drop zone.</p>
+
+          <form id="form-add-society" onsubmit="handleAddNewSociety(event)" class="space-y-4">
+            <div>
+              <label class="form-label">Society / Area Name</label>
+              <input type="text" id="new-soc-name" class="form-input" placeholder="e.g. Pali Hill, Bandra" required>
+            </div>
+            <div>
+              <label class="form-label">Delivery Fee (₹)</label>
+              <input type="number" id="new-soc-fee" class="form-input" placeholder="e.g. 60" min="0" step="5" required>
+            </div>
+            <button type="submit" class="btn-gold w-full justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              <span>Add Society to List</span>
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TAB 6: GOOGLE SHEETS DYNAMIC MATRIX & LIVE SYNC -->
+    <section id="tab-sheets" class="admin-tab-content space-y-6 hidden">
+
+      <!-- Header Banner -->
+      <div class="glass-panel p-6 border-l-4 border-l-emerald-500">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h3 class="font-['Cinzel'] font-bold text-2xl text-white">Google Sheets Live Matrix Integration</h3>
+              <span id="sheets-connection-badge"
+                class="text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Ready
+                to Connect</span>
+            </div>
+            <p class="text-xs text-white/60 mt-1 max-w-2xl">Connect your brand Google Sheet. As new weekly dishes and
+              residential societies are added or edited in Admin, product columns and society tabs automatically
+              synchronize in real time.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <button type="button" class="btn-gold text-xs shadow-lg"
+              style="background: linear-gradient(135deg, #10B981, #059669); border-color: #34D399;"
+              onclick="syncGoogleSheetsNow()">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2" />
+              </svg>
+              <span>Sync Menu &amp; Societies Now</span>
+            </button>
+            <a id="btn-open-gsheet" href="#" target="_blank" class="btn-secondary text-xs" style="display: none;">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" />
+              </svg>
+              <span>Open Google Sheet</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Webhook URL & Auto-Sync Configuration Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Left 2 Cols: Webhook Connection Settings -->
+        <div class="glass-panel p-6 lg:col-span-2 space-y-5">
+          <h4 class="font-['Cinzel'] font-bold text-lg text-white">Google Apps Script Webhook Endpoint</h4>
+
+          <div>
+            <label class="form-label">Google Apps Script Web App URL</label>
+            <input type="url" id="sheets-webhook-url" class="form-input font-['JetBrains_Mono'] text-xs"
+              placeholder="https://script.google.com/macros/s/AKfycbx.../exec" onchange="markSheetsDirty()">
+            <p class="text-[11px] text-white/50 mt-1.5">Deploy the provided Google Apps Script in your sheet (Extensions
+              &gt; Apps Script), select Web App with access set to "Anyone", and paste the URL here.</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-black/40 border border-white/10 flex items-center justify-between">
+            <div>
+              <div class="text-sm font-bold text-white">Auto-Sync on Changes</div>
+              <p class="text-xs text-white/50 mt-0.5">Automatically update Google Sheet product columns and society tabs
+                whenever you save weekly dishes or residential societies in Admin.</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="sheets-auto-sync" class="sr-only peer" checked onchange="markSheetsDirty()">
+              <div
+                class="w-11 h-6 bg-white/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500">
+              </div>
+            </label>
+          </div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-white/10">
+            <span id="sheets-last-sync-label" class="text-xs text-white/60">Not synced yet</span>
+            <button type="button" class="btn-gold" onclick="saveGoogleSheetsConfig()">
+              <span>Save Connection Settings</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Col: Live Matrix Summary -->
+        <div class="glass-panel p-6 space-y-4">
+          <h4 class="font-['Cinzel'] font-bold text-lg text-white">Live Matrix Schema</h4>
+
+          <div class="space-y-3 text-xs">
+            <div class="p-3 rounded-lg bg-black/40 border border-white/10 flex items-center justify-between">
+              <span class="text-white/70">Master Sheet:</span>
+              <span class="font-bold text-emerald-400">All Orders</span>
+            </div>
+
+            <div class="p-3 rounded-lg bg-black/40 border border-white/10">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-white/70">Dynamic Product Columns:</span>
+                <span id="sheets-prod-count-badge" class="font-bold text-[#FFE28A]">0 Columns</span>
+              </div>
+              <div id="sheets-preview-prod-chips"
+                class="flex flex-wrap gap-1 max-h-32 overflow-y-auto scrollbar-none pt-1">
+                <!-- Dynamically populated product chips -->
+              </div>
+            </div>
+
+            <div class="p-3 rounded-lg bg-black/40 border border-white/10">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-white/70">Residential Society Tabs:</span>
+                <span id="sheets-soc-count-badge" class="font-bold text-sky-400">0 Tabs</span>
+              </div>
+              <div id="sheets-preview-soc-chips"
+                class="flex flex-wrap gap-1 max-h-32 overflow-y-auto scrollbar-none pt-1">
+                <!-- Dynamically populated society chips -->
+              </div>
+            </div>
+
+            <div
+              class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-200 leading-relaxed">
+              ✨ Each society tab automatically bifurcates into <b>Table A (Morning 8–11 AM)</b> &amp; <b>Table B
+                (Afternoon 3–5 PM)</b> with kitchen checkboxes.
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Complete Ready-to-Run Google Apps Script Code -->
+      <div class="glass-panel p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h4 class="font-['Cinzel'] font-bold text-lg text-white">1-Click Google Apps Script Engine (Code.gs)</h4>
+            <p class="text-xs text-white/60 mt-0.5">Copy this code into your Google Sheet's Apps Script editor. It
+              handles both column synchronization and order routing.</p>
+          </div>
+          <button type="button" class="btn-gold text-xs" onclick="copyGoogleAppsScriptCode()">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span id="btn-copy-code-label">Copy Code.gs Script</span>
+          </button>
+        </div>
+
+        <div class="relative">
+          <textarea id="sheets-script-code-block" readonly
+            class="w-full h-64 p-4 rounded-xl bg-black/70 border border-white/15 text-xs font-['JetBrains_Mono'] text-emerald-300 leading-relaxed overflow-y-auto select-all cursor-text focus:outline-none"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 pt-4 border-t border-white/10 text-xs text-white/70">
+          <div class="flex items-start gap-2.5">
+            <span
+              class="w-5 h-5 rounded-full bg-[#D4AF37]/20 text-[#FFE28A] font-bold flex items-center justify-center shrink-0">1</span>
+            <span>Open your Google Sheet, go to <b>Extensions &gt; Apps Script</b>, paste the script &amp; Save.</span>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span
+              class="w-5 h-5 rounded-full bg-[#D4AF37]/20 text-[#FFE28A] font-bold flex items-center justify-center shrink-0">2</span>
+            <span>Click <b>Deploy &gt; New deployment</b>, select <b>Web app</b>, set <i>Who has access: Anyone</i>, and
+              Deploy.</span>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span
+              class="w-5 h-5 rounded-full bg-[#D4AF37]/20 text-[#FFE28A] font-bold flex items-center justify-center shrink-0">3</span>
+            <span>Copy the Web App URL into the box above and click <b>Sync Menu &amp; Societies Now</b>!</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- PRODUCT MODAL (Add / Edit) -->
+  <!-- ADMIN SECURITY AUTHORIZATION MODAL GATE -->
+  <div id="admin-auth-gate" class="modal-overlay active" style="z-index: 99999;">
+    <div class="modal-card max-w-md text-center p-8">
+      <div
+        class="w-16 h-16 mx-auto mb-4 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 flex items-center justify-center">
+        <svg class="w-8 h-8 text-[#FFE28A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+      </div>
+      <h3 class="font-['Cinzel'] font-bold text-2xl text-white mb-2">Admin Authorization</h3>
+      <p class="text-xs text-white/60 mb-6">Enter executive security PIN to access store status, menu pricing &amp;
+        customer order management.</p>
+
+      <form id="form-admin-auth" onsubmit="verifyAdminPin(event)" class="space-y-4">
+        <div>
+          <label class="form-label text-left">Admin Security PIN</label>
+          <input type="password" id="input-admin-pin"
+            class="form-input text-center tracking-widest text-lg font-['JetBrains_Mono']" placeholder="••••"
+            maxlength="8" autocomplete="off" autofocus required>
+        </div>
+        <div id="auth-error-msg" class="text-xs text-red-400 font-semibold hidden">Invalid security PIN. Access denied.
+        </div>
+        <button type="submit" id="btn-auth-submit" class="btn-gold w-full justify-center py-3 text-sm">
+          <span>Unlock Executive Console</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+        <div class="pt-2">
+          <a href="index.html" class="text-xs text-white/50 hover:text-white underline">Return to Customer App</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="product-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
+        <div>
+          <h3 id="modal-product-title" class="font-['Cinzel'] font-bold text-xl text-white">Add New Product</h3>
+          <p class="text-xs text-white/50">Enter details, upload imagery, and configure preferences.</p>
+        </div>
+        <button type="button" class="text-white/60 hover:text-white p-2" onclick="closeProductModal()">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="form-product" onsubmit="handleSaveProduct(event)" class="space-y-4">
+        <input type="hidden" id="prod-id" value="">
+
+        <!-- Product Name & Category -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="form-label">Product Name *</label>
+            <input type="text" id="prod-name" class="form-input" placeholder="e.g. Kashmiri Kahwa Chai" required>
+          </div>
+          <div>
+            <label class="form-label">Category *</label>
+            <select id="prod-cat" class="form-select">
+              <option value="chai">House Chai &amp; Craft Coolers</option>
+              <option value="bites">Artisanal Bakes &amp; Bites</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Price & Tags -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
+          <div>
+            <label class="form-label">Price (₹) *</label>
+            <input type="number" id="prod-price" class="form-input" placeholder="e.g. 50" min="5" step="5" required>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="form-label">Product Tags (Multiple Optional)</label>
+            <input type="hidden" id="prod-badge" value="">
+            <div class="p-3 rounded-xl bg-black/35 border border-white/10 space-y-2.5">
+              <!-- Selector + Explicit Add Button -->
+              <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                <select id="prod-tag-select" class="form-select text-xs flex-1"
+                  onchange="onProductTagSelectChange(this.value)">
+                  <option value="Bestseller">Bestseller</option>
+                  <option value="Chefs special">Chefs special</option>
+                  <option value="New">New</option>
+                  <option value="Popular">Popular</option>
+                </select>
+                <input type="text" id="prod-tag-custom" class="form-input text-xs flex-1 hidden"
+                  placeholder="Type custom tag name...">
+                <button type="button" id="btn-add-prod-tag" onclick="addProductTagFromSelector()"
+                  class="px-3.5 py-2 rounded-lg border border-[#D4AF37]/60 bg-[#D4AF37]/15 text-[#FFE28A] text-xs font-bold hover:bg-[#D4AF37]/25 transition shrink-0 flex items-center gap-1">
+                  <span>+ Add Tag</span>
+                </button>
+              </div>
+
+              <!-- Preset Quick-Toggle Chips -->
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-white/40 mr-1">Quick Picks:</span>
+                <button type="button" class="badge-chip" data-tag-preset="Bestseller"
+                  onclick="toggleProductTagPreset('Bestseller')">Bestseller</button>
+                <button type="button" class="badge-chip" data-tag-preset="Chefs special"
+                  onclick="toggleProductTagPreset('Chefs special')">Chefs special</button>
+                <button type="button" class="badge-chip" data-tag-preset="New"
+                  onclick="toggleProductTagPreset('New')">New</button>
+                <button type="button" class="badge-chip" data-tag-preset="Popular"
+                  onclick="toggleProductTagPreset('Popular')">Popular</button>
+              </div>
+
+              <!-- Added Tags Display List -->
+              <div id="admin-prod-tags-list"
+                class="flex flex-wrap gap-1.5 pt-2 border-t border-white/10 min-h-[28px] items-center">
+                <span class="text-[11px] text-white/40">No tags added yet. Pick a tag and click + Add Tag.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div>
+          <label class="form-label">Description *</label>
+          <textarea id="prod-desc" rows="2" class="form-textarea"
+            placeholder="Handcrafted description highlighting ingredients and flavors..." required></textarea>
+        </div>
+
+        <!-- Image Upload Area -->
+        <div>
+          <label class="form-label">Product Image *</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <div id="dropzone" class="upload-dropzone" onclick="document.getElementById('file-prod-img').click()">
+                <input type="file" id="file-prod-img" accept="image/*" class="hidden"
+                  onchange="handleImageFileSelect(this)">
+                <svg class="w-8 h-8 text-[#D4AF37] mx-auto mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <polyline points="21 15 16 10 5 21" />
+                </svg>
+                <div class="text-xs font-bold text-white">Click or Drag &amp; Drop to Upload Image</div>
+                <p class="text-[11px] text-white/50 mt-1">PNG, JPG, WEBP up to 20MB</p>
+              </div>
+              <input type="text" id="prod-img-url" class="form-input mt-2 text-xs"
+                placeholder="Or enter image URL / relative path...">
+            </div>
+
+            <!-- Live Image Preview -->
+            <div
+              class="flex flex-col items-center justify-center p-2 rounded-xl bg-black/40 border border-white/10 min-h-[110px]">
+              <img id="prod-img-preview" src="./assets/saffron_chai_1789566212835.jpg" alt="Preview"
+                class="w-20 h-20 object-cover rounded-xl border border-[#D4AF37]/40 shadow-md">
+              <span class="text-[10px] text-white/40 mt-1 font-mono">Live Preview</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preferences & Dual Stack Settings -->
+        <div class="p-4 rounded-xl bg-black/40 border border-white/10 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-sm font-bold text-white">Dual Stack Preferences</div>
+              <p class="text-[11px] text-white/50">Allow customer in-place selection (e.g. Sugar levels, spice levels).
+              </p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="prod-customizable" class="sr-only peer"
+                onchange="togglePrefsInput(this.checked)">
+              <div
+                class="w-11 h-6 bg-white/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#D4AF37]">
+              </div>
+            </label>
+          </div>
+
+          <div id="prefs-input-section" class="space-y-3 hidden">
+            <input type="hidden" id="prod-prefs-string" value="">
+
+            <div class="flex items-center justify-between">
+              <label class="form-label mb-0">Customization &amp; Add-on Groups</label>
+              <span class="text-[11px] text-[#D4AF37] font-semibold">Multiple Tiers + Extra Prices</span>
+            </div>
+
+            <!-- Quick Presets -->
+            <div class="flex flex-wrap items-center gap-1.5 p-2 rounded-lg bg-black/30 border border-white/10 text-xs">
+              <span class="text-white/40 text-[10.5px] font-bold mr-1">Quick Presets:</span>
+              <button type="button" class="badge-chip text-[10.5px]" onclick="applyPresetGroups('chai')">⚡ Chai Suite
+                (Sugar + Glass + Spices)</button>
+              <button type="button" class="badge-chip text-[10.5px]" onclick="applyPresetGroups('food')">⚡ Food Suite
+                (Spice + Onion + Add-ons)</button>
+              <button type="button" class="badge-chip text-[10.5px]" onclick="applyPresetGroups('bakery')">⚡ Bakery
+                Suite (Toasting + Butter/Cheese)</button>
+              <button type="button" class="badge-chip text-[10.5px]" onclick="applyPresetGroups('simple')">⚡ Simple
+                Sugar (3)</button>
+            </div>
+
+            <!-- Dynamic Groups Container -->
+            <div id="admin-custom-groups-container" class="space-y-3">
+              <!-- Rendered by renderAdminGroupsBuilder() -->
+            </div>
+
+            <!-- Add Group Button -->
+            <button type="button"
+              class="w-full py-2 px-3 rounded-lg border border-dashed border-[#D4AF37]/50 text-[#D4AF37] text-xs font-bold hover:bg-[#D4AF37]/10 transition flex items-center justify-center gap-1.5"
+              onclick="addNewCustomGroup()">
+              <span>+ Add New Customization / Add-on Group</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Stock Switch -->
+        <div class="flex items-center justify-between pt-1">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="prod-instock" checked class="w-4 h-4 accent-[#D4AF37]">
+            <span class="text-xs font-semibold text-white">Item In Stock (Visible &amp; Orderable)</span>
+          </label>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center justify-end gap-3 pt-4 border-t border-white/10">
+          <button type="button" class="btn-secondary" onclick="closeProductModal()">Cancel</button>
+          <button type="submit" class="btn-gold">
+            <span id="btn-save-prod-text">Save Product</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Toast Notification -->
+  <div id="admin-toast">
+    <svg class="w-5 h-5 text-[#4ADE80]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+    <span id="admin-toast-text">Changes saved successfully!</span>
+  </div>
+
+  <!-- Core Dashboard Logic -->
+  <script>
+    let AppState = {
+      storeStatus: {
+        isOpen: true,
+        statusText: "Accepting Orders",
+        closedNotice: "Orders are closed this week. Browsing mode only."
+      },
+      deliverySettings: {
+        freeDeliveryThreshold: 0,
+        defaultDeliveryFee: 50
+      },
+      societies: [],
+      categories: [],
+      products: []
+    };
+
+    // Broadcast channel for real-time instant cross-tab sync with customer web app
+    let broadcastChannel = null;
+    try {
+      broadcastChannel = new BroadcastChannel('tealicious_channel');
+      broadcastChannel.onmessage = (event) => {
+        if (event.data && event.data.type === 'STATE_UPDATED') {
+          console.log("State sync event received from channel");
+        }
+      };
+    } catch (e) {
+      console.debug("BroadcastChannel not supported", e);
+    }
+
+    const DEFAULT_ADMIN_LOGO = './assets/logo_v3.png';
+    const ADMIN_TOKEN_KEY = 'tealicious_admin_token';
+    let isAdminAuthenticated = false;
+    let adminAuthToken = '';
+    try {
+      adminAuthToken = sessionStorage.getItem(ADMIN_TOKEN_KEY) || '';
+      sessionStorage.removeItem('tealicious_admin_authorized');
+    } catch (e) { }
+
+    function escapeHtml(val) {
+      if (val === null || val === undefined) return '';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeImgUrl(url, fallback = DEFAULT_ADMIN_LOGO) {
+      if (!url || typeof url !== 'string') return fallback;
+      const clean = url.trim();
+      if (!clean || /[<>"'`]/.test(clean)) return fallback;
+      if (
+        clean.startsWith('./') ||
+        clean.startsWith('assets/') ||
+        clean.startsWith('/assets/') ||
+        clean.startsWith('api/media/') ||
+        clean.startsWith('./api/media/') ||
+        clean.startsWith('/api/media/') ||
+        clean.startsWith('https://')
+      ) {
+        return clean;
+      }
+      if (/^data:image\/(png|jpe?g|webp|gif);base64,[a-z0-9+/=]+$/i.test(clean)) {
+        return clean;
+      }
+      return fallback;
+    }
+
+    function safeTelHref(phone) {
+      if (!phone) return '#';
+      const cleaned = String(phone).replace(/[^+\d]/g, '');
+      return cleaned ? `tel:${cleaned}` : '#';
+    }
+
+    function showAdminAuthGate(errorText) {
+      const gate = document.getElementById('admin-auth-gate');
+      if (gate) {
+        gate.classList.add('active');
+        gate.style.display = 'flex';
+      }
+      const errEl = document.getElementById('auth-error-msg');
+      if (errEl) {
+        if (errorText) {
+          errEl.innerText = errorText;
+          errEl.classList.remove('hidden');
+        } else {
+          errEl.classList.add('hidden');
+        }
+      }
+    }
+
+    function hideAdminAuthGate() {
+      const gate = document.getElementById('admin-auth-gate');
+      if (gate) {
+        gate.classList.remove('active');
+        gate.style.display = 'none';
+      }
+      const errEl = document.getElementById('auth-error-msg');
+      if (errEl) errEl.classList.add('hidden');
+    }
+
+    function handleSessionExpired() {
+      isAdminAuthenticated = false;
+      adminAuthToken = '';
+      try { sessionStorage.removeItem(ADMIN_TOKEN_KEY); } catch (e) { }
+      liveOrders = [];
+      showAdminAuthGate('Session expired or unauthorized. Please enter your admin PIN.');
+    }
+
+    async function adminFetch(url, options = {}) {
+      const headers = new Headers(options.headers || {});
+      if (adminAuthToken) {
+        headers.set('Authorization', `Bearer ${adminAuthToken}`);
+      }
+      const res = await fetch(url, {
+        ...options,
+        headers,
+        credentials: 'same-origin'
+      });
+      if (res.status === 401 && !String(url).includes('auth/login') && !String(url).includes('auth/status')) {
+        handleSessionExpired();
+      }
+      return res;
+    }
+
+    // Toast Helper
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('admin-toast');
+      const textEl = document.getElementById('admin-toast-text');
+      if (!el || !textEl) return;
+      textEl.innerText = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 2800);
+    }
+
+    // Load State from Backend API
+    async function loadState() {
+      try {
+        const res = await adminFetch('./api/state');
+        if (res.ok) {
+          AppState = await res.json();
+        } else {
+          throw new Error("HTTP " + res.status);
+        }
+      } catch (err) {
+        console.warn("Could not load ./api/state, falling back to localStorage", err);
+        const cached = localStorage.getItem('tealicious_app_state');
+        if (cached) {
+          try { AppState = JSON.parse(cached); } catch (e) { }
+        }
+      }
+      renderAllViews();
+    }
+
+    // Save State to Backend API
+    async function saveStateToBackend() {
+      try {
+        const res = await adminFetch('./api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(AppState)
+        });
+        if (res.ok) {
+          localStorage.setItem('tealicious_app_state', JSON.stringify(AppState));
+          if (broadcastChannel) {
+            broadcastChannel.postMessage({ type: 'STATE_UPDATED', state: AppState });
+          }
+          return true;
+        }
+        const errData = await res.json().catch(() => ({}));
+        showToast(errData.error || 'Could not save changes — authentication required.');
+      } catch (err) {
+        console.error("Save to backend error:", err);
+        showToast('Network error saving state.');
+      }
+      return false;
+    }
+
+    // Render Everything
+    function renderAllViews() {
+      renderStoreStatusUI();
+      renderQuickPriceTable();
+      renderProductsCatalog();
+      renderSocietiesList();
+    }
+
+    // Switch Admin Tabs
+    function switchAdminTab(tabId) {
+      document.querySelectorAll('.admin-tab-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-tab') === tabId);
+      });
+      document.querySelectorAll('.admin-tab-content').forEach(s => {
+        s.classList.toggle('hidden', s.id !== tabId);
+      });
+    }
+
+    /* ========================================================
+       1. STORE STATUS & NOTICES (3-STATE: ACCEPTING, PREPPING, CLOSED)
+       ======================================================== */
+    function renderStoreStatusUI() {
+      let mode = AppState.storeStatus.mode;
+      if (!mode) {
+        mode = AppState.storeStatus.isOpen !== false ? 'accepting' : 'closed';
+        AppState.storeStatus.mode = mode;
+      }
+      const notice = AppState.storeStatus.closedNotice || "Orders are closed this week. Browsing mode only.";
+      const freeDelivery = AppState.deliverySettings.freeDeliveryThreshold || 0;
+      const defaultDelivery = AppState.deliverySettings.defaultDeliveryFee || 50;
+
+      // Header buttons
+      const btnOpen = document.getElementById('switch-open-orders');
+      const btnPrepping = document.getElementById('switch-prepping-orders');
+      const btnClosed = document.getElementById('switch-closed-orders');
+      if (btnOpen) btnOpen.className = `state-switch-btn ${mode === 'accepting' ? 'active open-mode' : ''}`;
+      if (btnPrepping) btnPrepping.className = `state-switch-btn ${mode === 'prepping' ? 'active prepping-mode' : ''}`;
+      if (btnClosed) btnClosed.className = `state-switch-btn ${mode === 'closed' ? 'active closed-mode' : ''}`;
+
+      // Overview panel buttons
+      const optOpen = document.getElementById('btn-status-accepting');
+      const optPrepping = document.getElementById('btn-status-prepping');
+      const optClosed = document.getElementById('btn-status-closed');
+      if (optOpen) optOpen.className = `status-option-btn open-mode ${mode === 'accepting' ? 'active' : ''}`;
+      if (optPrepping) optPrepping.className = `status-option-btn prepping-mode ${mode === 'prepping' ? 'active' : ''}`;
+      if (optClosed) optClosed.className = `status-option-btn closed-mode ${mode === 'closed' ? 'active' : ''}`;
+
+      // Ribbon
+      const ribbon = document.getElementById('live-status-ribbon');
+      const rDot = document.getElementById('ribbon-dot');
+      const rTitle = document.getElementById('ribbon-title');
+      const rSub = document.getElementById('ribbon-subtitle');
+
+      if (ribbon && rDot && rTitle && rSub) {
+        if (mode === 'accepting') {
+          ribbon.style.borderLeftColor = '#4ADE80';
+          rDot.className = 'status-live-dot dot-green w-3 h-3';
+          rTitle.innerText = 'Store Status: Currently Accepting Weekend Orders';
+          rSub.innerText = 'Customers can freely select items, customize preferences, and proceed to checkout.';
+        } else if (mode === 'prepping') {
+          ribbon.style.borderLeftColor = '#38BDF8';
+          rDot.className = 'status-live-dot dot-cyan w-3 h-3';
+          rTitle.innerText = 'Store Status: Prepping Orders for Delivery';
+          rSub.innerText = 'Kitchen is actively baking & brewing weekend batches. Ordering is paused while active orders are fulfilled.';
+        } else {
+          ribbon.style.borderLeftColor = '#F59E0B';
+          rDot.className = 'status-live-dot dot-amber w-3 h-3';
+          rTitle.innerText = 'Store Status: Orders Closed This Week';
+          rSub.innerText = `Browsing mode enabled. Notice: "${notice}"`;
+        }
+      }
+
+      // Input values
+      const noticeInput = document.getElementById('input-closed-notice');
+      if (noticeInput) noticeInput.value = notice;
+
+      const freeDelInput = document.getElementById('input-free-delivery');
+      if (freeDelInput) freeDelInput.value = freeDelivery;
+
+      const defDelInput = document.getElementById('input-default-delivery');
+      if (defDelInput) defDelInput.value = defaultDelivery;
+
+      // Customer preview
+      const prevDot = document.getElementById('preview-dot');
+      const prevText = document.getElementById('preview-text');
+      const prevNoticeBox = document.getElementById('preview-notice-box');
+      const prevNoticeText = document.getElementById('preview-notice-text');
+
+      if (prevDot && prevText) {
+        if (mode === 'accepting') {
+          prevDot.className = 'w-2 h-2 rounded-full bg-[#4ADE80] shadow-[0_0_8px_#4ADE80]';
+          prevText.innerText = 'ACCEPTING ORDERS';
+          if (prevNoticeBox) prevNoticeBox.classList.add('hidden');
+        } else if (mode === 'prepping') {
+          prevDot.className = 'w-2 h-2 rounded-full bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]';
+          prevText.innerText = 'PREPPING FOR DELIVERY';
+          if (prevNoticeBox && prevNoticeText) {
+            prevNoticeText.innerText = 'Our kitchen is actively brewing fresh chai & baking weekend orders for delivery. New orders paused.';
+            prevNoticeBox.classList.remove('hidden');
+          }
+        } else {
+          prevDot.className = 'w-2 h-2 rounded-full bg-[#F59E0B] shadow-[0_0_8px_#F59E0B]';
+          prevText.innerText = 'CLOSED THIS WEEK';
+          if (prevNoticeBox && prevNoticeText) {
+            prevNoticeText.innerText = notice;
+            prevNoticeBox.classList.remove('hidden');
+          }
+        }
+      }
+    }
+
+    async function setStoreMode(mode) {
+      if (typeof mode === 'boolean') {
+        mode = mode ? 'accepting' : 'closed';
+      }
+
+      AppState.storeStatus.mode = mode;
+      AppState.storeStatus.isOpen = (mode === 'accepting');
+
+      if (mode === 'accepting') {
+        AppState.storeStatus.statusText = "Accepting Orders";
+      } else if (mode === 'prepping') {
+        AppState.storeStatus.statusText = "Prepping Orders for Delivery";
+      } else {
+        AppState.storeStatus.statusText = "Closed This Week";
+      }
+
+      renderStoreStatusUI();
+      await saveStateToBackend();
+
+      const toastMsgs = {
+        accepting: "Web app state: Accepting Orders 🟢",
+        prepping: "Web app state: Prepping Orders for Delivery 🔵",
+        closed: "Web app state: Closed This Week 🟠"
+      };
+      showToast(toastMsgs[mode] || `Web app state: ${mode}`);
+    }
+
+    window.setStoreState = setStoreMode;
+    window.toggleStoreStatus = setStoreMode;
+
+    async function saveStoreSettings() {
+      const notice = document.getElementById('input-closed-notice').value.trim();
+      const freeDelivery = parseInt(document.getElementById('input-free-delivery').value) || 0;
+      const defaultDelivery = parseInt(document.getElementById('input-default-delivery').value) || 50;
+
+      AppState.storeStatus.closedNotice = notice;
+      AppState.deliverySettings.freeDeliveryThreshold = freeDelivery;
+      AppState.deliverySettings.defaultDeliveryFee = defaultDelivery;
+
+      renderStoreStatusUI();
+      await saveStateToBackend();
+      showToast("Store settings saved & synced with web app!");
+    }
+
+    function forceSync() {
+      if (broadcastChannel) {
+        broadcastChannel.postMessage({ type: 'STATE_UPDATED', state: AppState });
+      }
+      showToast("Broadcasted instant sync signal to customer app tabs!");
+    }
+
+    /* ========================================================
+       2. QUICK PRICE EDITOR
+       ======================================================== */
+    function renderQuickPriceTable() {
+      const tbody = document.getElementById('quick-price-tbody');
+      if (!tbody) return;
+
+      let html = '';
+      AppState.products.forEach(p => {
+        const safeId = escapeHtml(p.id);
+        const safeName = escapeHtml(p.name);
+        const safeDesc = escapeHtml(p.desc);
+        const safeImg = escapeHtml(safeImgUrl(p.img));
+        const safePrice = Number(p.price) || 0;
+        const catName = p.cat === 'chai' ? 'House Chai &amp; Craft Coolers' : 'Artisanal Bakes &amp; Bites';
+        html += `
+        <tr class="row-item" id="row-prod-${safeId}">
+          <td>
+            <img src="${safeImg}" class="w-11 h-11 rounded-lg object-cover border border-white/20" onerror="this.onerror=null;this.src=DEFAULT_ADMIN_LOGO">
+          </td>
+          <td>
+            <div class="font-bold text-white text-sm">${safeName}</div>
+            <div class="text-[11px] text-white/50 truncate max-w-xs">${safeDesc}</div>
+          </td>
+          <td>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-white/5 text-[#FFE28A] border border-white/10">${catName}</span>
+          </td>
+          <td>
+            <span class="font-['JetBrains_Mono'] font-bold text-sm text-white/80">₹${safePrice}</span>
+          </td>
+          <td>
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm font-bold text-[#D4AF37]">₹</span>
+              <input type="number" id="quick-price-${safeId}" value="${safePrice}" min="5" step="5" class="form-input text-sm font-bold font-['JetBrains_Mono'] w-24 py-1.5 px-2" onkeydown="if(event.key==='Enter') saveAllPrices()">
+            </div>
+          </td>
+          <td>
+            <button type="button" data-id="${safeId}" onclick="toggleProductStock(this.dataset.id)" class="text-xs font-bold px-2.5 py-1 rounded-lg transition-colors ${p.inStock !== false ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-red-500/20 text-red-400 border border-red-500/30'}">
+              ${p.inStock !== false ? 'In Stock' : 'Out of Stock'}
+            </button>
+          </td>
+        </tr>
+      `;
+      });
+      tbody.innerHTML = html;
+    }
+
+    async function saveAllPrices() {
+      let changed = 0;
+      AppState.products.forEach(p => {
+        const input = document.getElementById(`quick-price-${p.id}`);
+        if (input) {
+          const val = parseInt(input.value);
+          if (!isNaN(val) && val > 0 && val !== p.price) {
+            p.price = val;
+            changed++;
+          }
+        }
+      });
+
+      await saveStateToBackend();
+      renderQuickPriceTable();
+      renderProductsCatalog();
+      showToast(`Saved all updated prices! (${changed} items changed)`);
+    }
+
+    /* ========================================================
+       3. PRODUCT CATALOG & MANAGEMENT
+       ======================================================== */
+    function renderProductsCatalog() {
+      const grid = document.getElementById('products-catalog-grid');
+      if (!grid) return;
+
+      let html = '';
+      AppState.products.forEach(p => {
+        const safeId = escapeHtml(p.id);
+        const safeName = escapeHtml(p.name);
+        const safeDesc = escapeHtml(p.desc);
+        const safeImg = escapeHtml(safeImgUrl(p.img));
+        const safePrice = Number(p.price) || 0;
+        const prefsText = escapeHtml((p.prefs && p.prefs.length > 0) ? p.prefs.join(' · ') : 'None');
+        const inStock = p.inStock !== false;
+        const prodTags = normalizeProductTags(p);
+
+        html += `
+        <div class="glass-card-subtle p-4 flex flex-col justify-between relative group ${!inStock ? 'opacity-65' : ''}">
+          <!-- Top Row: Thumbnail + Details -->
+          <div>
+            <div class="flex gap-3.5 items-start">
+              <div class="relative shrink-0">
+                <img src="${safeImg}" alt="${safeName}" class="w-16 h-16 rounded-xl object-cover border border-[#D4AF37]/30 shadow-md" onerror="this.onerror=null;this.src=DEFAULT_ADMIN_LOGO">
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="font-bold text-white text-base truncate">${safeName}</h4>
+                  <span class="font-['JetBrains_Mono'] font-extrabold text-base text-[#FFE28A] shrink-0">₹${safePrice}</span>
+                </div>
+                <div class="text-[11px] font-semibold text-[#D4AF37] mt-0.5 uppercase tracking-wider">${p.cat === 'chai' ? 'House Chai &amp; Craft Coolers' : 'Artisanal Bakes &amp; Bites'}</div>
+                ${prodTags.length ? `<div class="flex flex-wrap gap-1 mt-1.5">${prodTags.map(t => `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#D4AF37]/15 text-[#FFE28A] border border-[#D4AF37]/40">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+                <p class="text-xs text-white/60 line-clamp-2 mt-1.5">${safeDesc}</p>
+              </div>
+            </div>
+
+            <!-- Preferences Pill Display -->
+            <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
+              <span class="text-white/40 text-[11px]">Preferences:</span>
+              <span class="text-white/80 font-medium truncate max-w-[200px]" title="${prefsText}">${prefsText}</span>
+            </div>
+          </div>
+
+          <!-- Bottom Action Controls -->
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+            <button type="button" data-id="${safeId}" onclick="toggleProductStock(this.dataset.id)" class="text-xs font-bold px-2.5 py-1 rounded-lg transition-colors ${inStock ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-red-500/20 text-red-400 border border-red-500/30'}">
+              ${inStock ? '✓ In Stock' : '✕ Out of Stock'}
+            </button>
+
+            <div class="flex items-center gap-1.5">
+              <button type="button" class="btn-secondary text-xs py-1 px-3" data-id="${safeId}" onclick="editProduct(this.dataset.id)">
+                <span>Edit</span>
+              </button>
+              <button type="button" class="btn-danger py-1 px-2.5" data-id="${safeId}" onclick="deleteProduct(this.dataset.id)" title="Delete Product">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      });
+
+      grid.innerHTML = html;
+    }
+
+    async function toggleProductStock(id) {
+      const prod = AppState.products.find(p => p.id === id);
+      if (!prod) return;
+      prod.inStock = !(prod.inStock !== false);
+      await saveStateToBackend();
+      renderProductsCatalog();
+      renderQuickPriceTable();
+      showToast(`${prod.name} marked as ${prod.inStock ? 'In Stock' : 'Out of Stock'}`);
+    }
+
+
+    /* ========================================================
+       ADMIN PRODUCT TAGS & CUSTOMIZATION GROUPS BUILDER
+       ======================================================== */
+    let currentModalTags = [];
+    let currentModalGroups = [];
+
+    const ALLOWED_PRODUCT_TAGS = {
+      'bestseller': 'Bestseller',
+      'chefs special': 'Chefs special',
+      "chef's special": 'Chefs special',
+      'new': 'New',
+      'popular': 'Popular'
+    };
+
+    function cleanSingleTagLabel(raw) {
+      return String(raw || '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u2605\u2728\uFE0F]/gu, '').trim();
+    }
+
+    function normalizeProductTags(prod) {
+      if (!prod) return [];
+      const list = Array.isArray(prod.tags)
+        ? prod.tags
+        : (prod.badge ? String(prod.badge).split(',') : []);
+      const seen = new Set();
+      const out = [];
+      list.forEach(item => {
+        const cleaned = cleanSingleTagLabel(item);
+        if (!cleaned) return;
+        const canonical = ALLOWED_PRODUCT_TAGS[cleaned.toLowerCase()];
+        if (!canonical) return;
+        const key = canonical.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          out.push(canonical);
+        }
+      });
+      return out;
+    }
+
+    function renderAdminProductTags() {
+      const container = document.getElementById('admin-prod-tags-list');
+      const hiddenBadge = document.getElementById('prod-badge');
+      if (hiddenBadge) hiddenBadge.value = currentModalTags.join(', ');
+
+      document.querySelectorAll('[data-tag-preset]').forEach(btn => {
+        const target = (btn.dataset.tagPreset || '').toLowerCase();
+        const active = currentModalTags.some(t => t.toLowerCase() === target);
+        btn.classList.toggle('selected', active);
+      });
+
+      if (!container) return;
+      if (!currentModalTags.length) {
+        container.innerHTML = `<span class="text-[11px] text-white/40">No tags added yet. Pick a tag and click + Add Tag.</span>`;
+        return;
+      }
+
+      container.innerHTML = currentModalTags.map((tag, idx) => `
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#D4AF37] text-[#060C0E] text-[11px] font-extrabold shadow-sm">
+        <span>${escapeHtml(tag)}</span>
+        <button type="button" data-idx="${idx}" onclick="removeProductTag(Number(this.dataset.idx))" aria-label="Remove ${escapeHtml(tag)}" class="w-4 h-4 rounded-full bg-black/15 hover:bg-black/30 inline-flex items-center justify-center text-[10px] leading-none">✕</button>
+      </span>
+    `).join('');
+    }
+
+    function addTagIfMissing(rawTag) {
+      const cleaned = cleanSingleTagLabel(rawTag);
+      if (!cleaned) {
+        showToast('Please select or enter a tag name first');
+        return false;
+      }
+      const exists = currentModalTags.some(t => t.toLowerCase() === cleaned.toLowerCase());
+      if (exists) {
+        showToast(`Tag "${cleaned}" is already added`);
+        return false;
+      }
+      currentModalTags.push(cleaned);
+      renderAdminProductTags();
+      return true;
+    }
+
+    function onProductTagSelectChange(val) {
+      const customInput = document.getElementById('prod-tag-custom');
+      if (!customInput) return;
+      const isCustom = val === '__custom__';
+      customInput.classList.toggle('hidden', !isCustom);
+      if (isCustom) {
+        customInput.value = '';
+        customInput.focus();
+      }
+    }
+
+    function addProductTagFromSelector() {
+      const sel = document.getElementById('prod-tag-select');
+      const customInput = document.getElementById('prod-tag-custom');
+      if (!sel) return;
+      if (sel.value === '__custom__') {
+        if (addTagIfMissing(customInput ? customInput.value : '')) {
+          if (customInput) customInput.value = '';
+        }
+      } else {
+        addTagIfMissing(sel.value);
+      }
+    }
+
+    function toggleProductTagPreset(tag) {
+      const cleaned = cleanSingleTagLabel(tag);
+      const idx = currentModalTags.findIndex(t => t.toLowerCase() === cleaned.toLowerCase());
+      if (idx >= 0) {
+        currentModalTags.splice(idx, 1);
+        renderAdminProductTags();
+      } else {
+        addTagIfMissing(cleaned);
+      }
+    }
+
+    function removeProductTag(idx) {
+      if (idx >= 0 && idx < currentModalTags.length) {
+        currentModalTags.splice(idx, 1);
+        renderAdminProductTags();
+      }
+    }
+
+    const PRESET_DEFINITIONS = {
+      chai: [
+        {
+          id: "sugar",
+          name: "Sugar Level",
+          type: "single",
+          required: true,
+          options: [
+            { name: "Regular Sugar", price: 0, default: true },
+            { name: "Less Sugar", price: 0 },
+            { name: "No Sugar", price: 0 },
+            { name: "Organic Jaggery (Gur)", price: 5 }
+          ]
+        },
+        {
+          id: "glass",
+          name: "Serving Cup",
+          type: "single",
+          required: true,
+          options: [
+            { name: "Cutting Glass", price: 0, default: true },
+            { name: "Kulhad (Clay Cup)", price: 10 },
+            { name: "Thermal Flask (500ml)", price: 40 }
+          ]
+        },
+        {
+          id: "spice",
+          name: "Flavor Infusion",
+          type: "single",
+          required: false,
+          options: [
+            { name: "Fresh Elaichi (Cardamom)", price: 0, default: true },
+            { name: "Crushed Adrak (Ginger)", price: 0 },
+            { name: "Bombay Masala Kadak", price: 5 },
+            { name: "Plain / No Spice", price: 0 }
+          ]
+        }
+      ],
+      food: [
+        {
+          id: "spice_level",
+          name: "Spice Level",
+          type: "single",
+          required: true,
+          options: [
+            { name: "Mild (Mellow)", price: 0 },
+            { name: "Medium Masala", price: 0, default: true },
+            { name: "Kolhapuri Spicy", price: 0 }
+          ]
+        },
+        {
+          id: "prep_style",
+          name: "Preparation Style",
+          type: "single",
+          required: true,
+          options: [
+            { name: "With Onion & Garlic", price: 0, default: true },
+            { name: "No Onion No Garlic (Jain)", price: 0 }
+          ]
+        },
+        {
+          id: "addons",
+          name: "Chef Add-ons",
+          type: "multiple",
+          required: false,
+          options: [
+            { name: "Extra Churned Butter", price: 15 },
+            { name: "Amul Cheese Slice", price: 20 },
+            { name: "Spicy Thecha Chutney", price: 10 },
+            { name: "Extra Bakery Pav", price: 12 }
+          ]
+        }
+      ],
+      bakery: [
+        {
+          id: "toasting",
+          name: "Toasting Preference",
+          type: "single",
+          required: true,
+          options: [
+            { name: "Soft Warm Pav", price: 0, default: true },
+            { name: "Light Golden Toast", price: 0 },
+            { name: "Extra Crispy Toast", price: 0 }
+          ]
+        },
+        {
+          id: "addons",
+          name: "Artisanal Add-ons",
+          type: "multiple",
+          required: false,
+          options: [
+            { name: "Extra Churned Butter", price: 15 },
+            { name: "Amul Cheese Slice", price: 20 }
+          ]
+        }
+      ],
+      simple: [
+        {
+          id: "sugar",
+          name: "Sugar Preference",
+          type: "single",
+          required: true,
+          options: [
+            { name: "Regular Sugar", price: 0, default: true },
+            { name: "Less Sugar", price: 0 },
+            { name: "No Sugar", price: 0 }
+          ]
+        }
+      ]
+    };
+
+    window.applyPresetGroups = (presetKey) => {
+      if (PRESET_DEFINITIONS[presetKey]) {
+        currentModalGroups = JSON.parse(JSON.stringify(PRESET_DEFINITIONS[presetKey]));
+        renderAdminGroupsBuilder();
+        showToast(`Applied ${presetKey.toUpperCase()} preset groups! ✓`);
+      }
+    };
+
+    function renderAdminGroupsBuilder() {
+      const container = document.getElementById('admin-custom-groups-container');
+      if (!container) return;
+
+      if (!currentModalGroups || currentModalGroups.length === 0) {
+        container.innerHTML = `<div class="text-xs text-white/50 text-center py-3 border border-white/5 rounded-lg">No customization groups configured. Click a preset above or add a group below.</div>`;
+        return;
+      }
+
+      let html = '';
+      currentModalGroups.forEach((g, gIdx) => {
+        html += `
+        <div class="p-3 rounded-lg bg-black/50 border border-white/10 space-y-2">
+          <!-- Group Title & Type -->
+          <div class="flex items-center justify-between gap-2">
+            <input type="text" class="form-input text-xs font-bold text-[#FDE68A] py-1 px-2.5 flex-1" value="${escapeHtml(g.name || '')}" placeholder="Group Name (e.g. Sugar Level, Serving Cup, Add-ons)" data-gidx="${gIdx}" oninput="updateGroupName(Number(this.dataset.gidx), this.value)">
+            
+            <select class="form-select text-[11px] py-1 px-2 w-36 bg-black border-white/20 text-white" data-gidx="${gIdx}" onchange="updateGroupType(Number(this.dataset.gidx), this.value)">
+              <option value="single" ${g.type === 'single' ? 'selected' : ''}>Single Choice</option>
+              <option value="multiple" ${g.type === 'multiple' ? 'selected' : ''}>Multi Add-ons</option>
+            </select>
+
+            <button type="button" class="text-red-400 hover:text-red-300 p-1 text-xs" title="Remove group" data-gidx="${gIdx}" onclick="deleteCustomGroup(Number(this.dataset.gidx))">✕</button>
+          </div>
+
+          <!-- Options List -->
+          <div class="space-y-1.5 pl-1">
+            <div class="text-[10px] text-white/40 font-bold uppercase tracking-wider">Options &amp; Extra Prices:</div>
+            ${(g.options || []).map((opt, oIdx) => `
+              <div class="flex items-center gap-2">
+                <input type="text" class="form-input text-xs py-1 px-2 flex-1" value="${escapeHtml(opt.name || '')}" placeholder="Option name" data-gidx="${gIdx}" data-oidx="${oIdx}" oninput="updateOptionName(Number(this.dataset.gidx), Number(this.dataset.oidx), this.value)">
+                
+                <div class="flex items-center gap-1 w-24">
+                  <span class="text-xs text-[#D4AF37] font-bold">+₹</span>
+                  <input type="number" class="form-input text-xs py-1 px-1.5 text-center" min="0" step="5" value="${Number(opt.price) || 0}" data-gidx="${gIdx}" data-oidx="${oIdx}" oninput="updateOptionPrice(Number(this.dataset.gidx), Number(this.dataset.oidx), this.value)">
+                </div>
+
+                <button type="button" class="text-white/40 hover:text-red-400 text-xs px-1" data-gidx="${gIdx}" data-oidx="${oIdx}" onclick="deleteGroupOption(Number(this.dataset.gidx), Number(this.dataset.oidx))">✕</button>
+              </div>
+            `).join('')}
+            
+            <button type="button" class="text-[11px] text-[#D4AF37] hover:underline font-bold mt-1" data-gidx="${gIdx}" onclick="addGroupOption(Number(this.dataset.gidx))">+ Add Option</button>
+          </div>
+        </div>
+      `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    window.addNewCustomGroup = () => {
+      currentModalGroups.push({
+        id: "group_" + Date.now().toString().slice(-4),
+        name: "New Preference Group",
+        type: "single",
+        required: true,
+        options: [
+          { name: "Option 1", price: 0, default: true },
+          { name: "Option 2", price: 0 }
+        ]
+      });
+      renderAdminGroupsBuilder();
+    };
+
+    window.updateGroupName = (gIdx, val) => {
+      if (currentModalGroups[gIdx]) currentModalGroups[gIdx].name = val;
+    };
+
+    window.updateGroupType = (gIdx, val) => {
+      if (currentModalGroups[gIdx]) currentModalGroups[gIdx].type = val;
+    };
+
+    window.deleteCustomGroup = (gIdx) => {
+      currentModalGroups.splice(gIdx, 1);
+      renderAdminGroupsBuilder();
+    };
+
+    window.addGroupOption = (gIdx) => {
+      if (currentModalGroups[gIdx]) {
+        if (!currentModalGroups[gIdx].options) currentModalGroups[gIdx].options = [];
+        currentModalGroups[gIdx].options.push({ name: "New Option", price: 0 });
+        renderAdminGroupsBuilder();
+      }
+    };
+
+    window.updateOptionName = (gIdx, oIdx, val) => {
+      if (currentModalGroups[gIdx]?.options?.[oIdx]) {
+        currentModalGroups[gIdx].options[oIdx].name = val;
+      }
+    };
+
+    window.updateOptionPrice = (gIdx, oIdx, val) => {
+      if (currentModalGroups[gIdx]?.options?.[oIdx]) {
+        currentModalGroups[gIdx].options[oIdx].price = parseInt(val) || 0;
+      }
+    };
+
+    window.deleteGroupOption = (gIdx, oIdx) => {
+      if (currentModalGroups[gIdx]?.options) {
+        currentModalGroups[gIdx].options.splice(oIdx, 1);
+        renderAdminGroupsBuilder();
+      }
+    };
+
+    function openProductModal(prod = null) {
+      const modal = document.getElementById('product-modal');
+      const title = document.getElementById('modal-product-title');
+      const btnText = document.getElementById('btn-save-prod-text');
+
+      if (prod) {
+        title.innerText = "Edit Product: " + prod.name;
+        btnText.innerText = "Update Product";
+        document.getElementById('prod-id').value = prod.id;
+        document.getElementById('prod-name').value = prod.name;
+        document.getElementById('prod-cat').value = prod.cat;
+        document.getElementById('prod-price').value = prod.price;
+        currentModalTags = normalizeProductTags(prod);
+        renderAdminProductTags();
+        const tagSel = document.getElementById('prod-tag-select');
+        if (tagSel) tagSel.value = 'Bestseller';
+        onProductTagSelectChange('Bestseller');
+        document.getElementById('prod-desc').value = prod.desc;
+        document.getElementById('prod-img-url').value = prod.img;
+        document.getElementById('prod-img-preview').src = prod.img;
+        document.getElementById('prod-instock').checked = prod.inStock !== false;
+        document.getElementById('prod-customizable').checked = !!prod.customizable;
+        togglePrefsInput(!!prod.customizable);
+
+        if (prod.customizationGroups && Array.isArray(prod.customizationGroups) && prod.customizationGroups.length > 0) {
+          currentModalGroups = JSON.parse(JSON.stringify(prod.customizationGroups));
+        } else if (prod.prefs && Array.isArray(prod.prefs) && prod.prefs.length > 0) {
+          currentModalGroups = [{
+            id: 'sugar',
+            name: prod.cat === 'chai' ? 'Sugar Preference' : 'Choice of Prep',
+            type: 'single',
+            required: true,
+            options: prod.prefs.map((p, idx) => ({ name: p, price: 0, default: idx === 0 }))
+          }];
+        } else {
+          currentModalGroups = JSON.parse(JSON.stringify(PRESET_DEFINITIONS[prod.cat === 'chai' ? 'chai' : 'food']));
+        }
+        renderAdminGroupsBuilder();
+      } else {
+        title.innerText = "Add New Handcrafted Product";
+        btnText.innerText = "Add Product to Menu";
+        document.getElementById('prod-id').value = '';
+        document.getElementById('prod-name').value = '';
+        document.getElementById('prod-cat').value = 'chai';
+        document.getElementById('prod-price').value = '';
+        currentModalTags = [];
+        renderAdminProductTags();
+        const tagSel = document.getElementById('prod-tag-select');
+        if (tagSel) tagSel.value = 'Bestseller';
+        onProductTagSelectChange('Bestseller');
+        document.getElementById('prod-desc').value = '';
+        document.getElementById('prod-img-url').value = './assets/saffron_chai_1789566212835.jpg';
+        document.getElementById('prod-img-preview').src = './assets/saffron_chai_1789566212835.jpg';
+        document.getElementById('prod-instock').checked = true;
+        document.getElementById('prod-customizable').checked = true;
+        togglePrefsInput(true);
+        currentModalGroups = JSON.parse(JSON.stringify(PRESET_DEFINITIONS['chai']));
+        renderAdminGroupsBuilder();
+      }
+
+      modal.classList.add('active');
+    }
+
+    function closeProductModal() {
+      document.getElementById('product-modal').classList.remove('active');
+    }
+
+    function togglePrefsInput(show) {
+      const el = document.getElementById('prefs-input-section');
+      if (el) el.classList.toggle('hidden', !show);
+    }
+
+    document.getElementById('prod-tag-custom')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addProductTagFromSelector();
+      }
+    });
+
+    function setPrefsPreset(arr) {
+      document.getElementById('prod-prefs-string').value = arr.join(', ');
+    }
+
+    function handleImageFileSelect(input) {
+      if (!input.files || !input.files[0]) return;
+      const file = input.files[0];
+      const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
+      if (!allowedTypes.includes(file.type)) {
+        showToast("Only PNG, JPEG, or WebP images are permitted.");
+        input.value = '';
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showToast("Image must be 5 MB or smaller.");
+        input.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const dataUri = String(e.target.result || '');
+        const safePreview = safeImgUrl(dataUri, DEFAULT_ADMIN_LOGO);
+        document.getElementById('prod-img-preview').src = safePreview;
+
+        try {
+          showToast("Uploading product image...");
+          const res = await adminFetch('./api/upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ filename: file.name, data: dataUri })
+          });
+          const d = await res.json().catch(() => ({}));
+          if (res.ok && d && d.url) {
+            const safeUrl = safeImgUrl(d.url, DEFAULT_ADMIN_LOGO);
+            document.getElementById('prod-img-url').value = safeUrl;
+            document.getElementById('prod-img-preview').src = safeUrl;
+            showToast("Image uploaded and attached! ✓");
+          } else {
+            showToast(d.error || "Upload failed. Check authentication or image format.");
+          }
+        } catch (err) {
+          console.warn("Server upload failed:", err);
+          showToast("Upload failed due to network error.");
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Handle URL input change
+    document.getElementById('prod-img-url')?.addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      document.getElementById('prod-img-preview').src = safeImgUrl(val, DEFAULT_ADMIN_LOGO);
+    });
+
+    async function handleSaveProduct(event) {
+      event.preventDefault();
+      const id = document.getElementById('prod-id').value.trim();
+      const name = document.getElementById('prod-name').value.trim();
+      const cat = document.getElementById('prod-cat').value;
+      const price = parseInt(document.getElementById('prod-price').value) || 0;
+      const tags = [...currentModalTags];
+      const badge = tags.join(', ');
+      const desc = document.getElementById('prod-desc').value.trim();
+      const img = safeImgUrl(document.getElementById('prod-img-url').value.trim(), DEFAULT_ADMIN_LOGO);
+      const isCustomizable = document.getElementById('prod-customizable').checked;
+      const prefsRaw = document.getElementById('prod-prefs-string').value;
+      const inStock = document.getElementById('prod-instock').checked;
+
+      const groups = isCustomizable ? currentModalGroups.filter(g => Array.isArray(g.options) && g.options.length > 0) : [];
+      const effectiveCustomizable = isCustomizable && groups.length > 0;
+      // Backwards-compatible flat prefs list
+      const prefs = [];
+      groups.forEach(g => {
+        (g.options || []).forEach(o => {
+          if (!prefs.includes(o.name)) prefs.push(o.name);
+        });
+      });
+
+      const tagsLower = tags.map(t => t.toLowerCase());
+      let badgeClass = '';
+      if (tagsLower.some(t => t.includes('special'))) badgeClass = 'special';
+      else if (tagsLower.some(t => t.includes('fresh') || t.includes('new'))) badgeClass = 'new';
+
+      if (id) {
+        // Edit existing
+        const prod = AppState.products.find(p => p.id === id);
+        if (prod) {
+          prod.name = name;
+          prod.cat = cat;
+          prod.price = price;
+          prod.tags = tags;
+          prod.badge = badge;
+          prod.badgeClass = badgeClass;
+          prod.desc = desc;
+          prod.img = img;
+          prod.customizable = effectiveCustomizable;
+          prod.prefs = prefs;
+          prod.customizationGroups = groups;
+          prod.inStock = inStock;
+        }
+        showToast(`Updated "${name}" with ${tags.length} tag${tags.length === 1 ? '' : 's'}!`);
+      } else {
+        // New product
+        const newId = (cat === 'chai' ? 'c' : 'b') + (Date.now().toString().slice(-4));
+        AppState.products.push({
+          id: newId,
+          cat,
+          name,
+          desc,
+          price,
+          img,
+          customizable: effectiveCustomizable,
+          tags,
+          badge,
+          badgeClass,
+          prefs,
+          customizationGroups: groups,
+          inStock
+        });
+        showToast(`Added new product "${name}" to menu with customizations!`);
+      }
+
+      await saveStateToBackend();
+      closeProductModal();
+      renderProductsCatalog();
+      renderQuickPriceTable();
+    }
+
+    function editProduct(id) {
+      const prod = AppState.products.find(p => p.id === id);
+      if (prod) openProductModal(prod);
+    }
+
+    async function deleteProduct(id) {
+      const prod = AppState.products.find(p => p.id === id);
+      if (!prod) return;
+      if (confirm(`Are you sure you want to delete "${prod.name}" from the menu?`)) {
+        AppState.products = AppState.products.filter(p => p.id !== id);
+        await saveStateToBackend();
+        renderProductsCatalog();
+        renderQuickPriceTable();
+        showToast(`Deleted "${prod.name}" from menu.`);
+      }
+    }
+
+    /* ========================================================
+       4. SOCIETIES & DELIVERY CHARGES
+       ======================================================== */
+    function renderSocietiesList() {
+      const container = document.getElementById('societies-list-container');
+      if (!container) return;
+
+      let html = '';
+      AppState.societies.forEach(soc => {
+        const safeSocId = escapeHtml(soc.id);
+        const safeSocName = escapeHtml(soc.name);
+        const safeSocFee = Number(soc.fee) || 0;
+        html += `
+        <div class="glass-card-subtle p-3.5 flex items-center justify-between gap-3" id="soc-row-${safeSocId}">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-[#D4AF37]/15 border border-[#D4AF37]/30 flex items-center justify-center text-[#FFE28A] shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div>
+              <div class="font-bold text-white text-sm">${safeSocName}</div>
+              <div class="text-[11px] text-white/50">Residential Drop Zone</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-[#D4AF37]">Fee: ₹</span>
+              <input type="number" id="fee-soc-${safeSocId}" value="${safeSocFee}" min="0" step="5" class="form-input text-xs font-bold font-['JetBrains_Mono'] w-20 py-1 px-2" data-id="${safeSocId}" onchange="updateSocietyFee(this.dataset.id, this.value)">
+            </div>
+            <button type="button" class="btn-danger py-1 px-2" data-id="${safeSocId}" onclick="deleteSociety(this.dataset.id)" title="Remove Society">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+      `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function updateSocietyFee(id, val) {
+      const soc = AppState.societies.find(s => s.id === id);
+      if (soc) {
+        soc.fee = parseInt(val) || 0;
+      }
+    }
+
+    async function saveSocietiesList() {
+      AppState.societies.forEach(soc => {
+        const input = document.getElementById(`fee-soc-${soc.id}`);
+        if (input) {
+          soc.fee = parseInt(input.value) || 0;
+        }
+      });
+      await saveStateToBackend();
+      renderSocietiesList();
+      showToast("Societies and delivery fees saved & synced!");
+    }
+
+    async function handleAddNewSociety(event) {
+      event.preventDefault();
+      const name = document.getElementById('new-soc-name').value.trim();
+      const fee = parseInt(document.getElementById('new-soc-fee').value) || 0;
+
+      if (!name) return;
+
+      const newId = 'soc_' + Date.now().toString().slice(-4);
+      AppState.societies.push({
+        id: newId,
+        name,
+        fee
+      });
+
+      document.getElementById('new-soc-name').value = '';
+      document.getElementById('new-soc-fee').value = '';
+
+      await saveStateToBackend();
+      renderSocietiesList();
+      showToast(`Added society: "${name}" (₹${fee})`);
+    }
+
+    async function deleteSociety(id) {
+      const soc = AppState.societies.find(s => s.id === id);
+      if (!soc) return;
+      if (confirm(`Remove "${soc.name}" from delivery societies list?`)) {
+        AppState.societies = AppState.societies.filter(s => s.id !== id);
+        await saveStateToBackend();
+        renderSocietiesList();
+        showToast(`Removed society: "${soc.name}"`);
+      }
+    }
+
+
+    /* ========================================================
+       ADMIN AUTHORIZATION & LIVE ORDERS SYSTEM
+       ======================================================== */
+    async function checkAdminAuth() {
+      try {
+        const res = await adminFetch('./api/auth/status');
+        if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          if (data && data.authenticated === true) {
+            isAdminAuthenticated = true;
+            hideAdminAuthGate();
+            return true;
+          }
+        }
+      } catch (e) { }
+      isAdminAuthenticated = false;
+      showAdminAuthGate();
+      return false;
+    }
+
+    window.verifyAdminPin = async (event) => {
+      event.preventDefault();
+      const pinInput = document.getElementById('input-admin-pin');
+      const submitBtn = document.getElementById('btn-auth-submit');
+      const errorMsg = document.getElementById('auth-error-msg');
+      const pin = pinInput ? pinInput.value.trim() : '';
+      if (!pin) return;
+
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        const res = await fetch('./api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ pin })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data && data.ok) {
+          adminAuthToken = data.token || '';
+          try {
+            if (adminAuthToken) sessionStorage.setItem(ADMIN_TOKEN_KEY, adminAuthToken);
+          } catch (e) { }
+          isAdminAuthenticated = true;
+          if (pinInput) pinInput.value = '';
+          hideAdminAuthGate();
+          showToast("Admin Authorization Granted 🔓");
+          await Promise.all([loadState(), fetchLiveOrders()]);
+        } else {
+          if (errorMsg) {
+            errorMsg.innerText = data.error || 'Invalid security PIN. Access denied.';
+            errorMsg.classList.remove('hidden');
+          }
+          if (pinInput) {
+            pinInput.value = '';
+            pinInput.focus();
+          }
+        }
+      } catch (err) {
+        if (errorMsg) {
+          errorMsg.innerText = 'Unable to reach authentication server.';
+          errorMsg.classList.remove('hidden');
+        }
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    };
+
+    window.lockAdminConsole = async () => {
+      try {
+        await adminFetch('./api/auth/logout', { method: 'POST' });
+      } catch (e) { }
+      isAdminAuthenticated = false;
+      adminAuthToken = '';
+      try { sessionStorage.removeItem(ADMIN_TOKEN_KEY); } catch (e) { }
+      liveOrders = [];
+      showAdminAuthGate();
+      showToast("Admin Console Locked 🔒");
+    };
+
+    // Real-time Orders & Kitchen Fulfillment Suite
+    let liveOrders = [];
+    let isKitchenTallyCollapsed = false;
+
+
+    let isDeliveredArchiveCollapsed = false;
+    window.toggleDeliveredCollapse = () => {
+      isDeliveredArchiveCollapsed = !isDeliveredArchiveCollapsed;
+      const panel = document.getElementById('delivered-orders-container');
+      const label = document.getElementById('delivered-toggle-label');
+      if (panel) panel.style.display = isDeliveredArchiveCollapsed ? 'none' : 'block';
+      if (label) label.innerText = isDeliveredArchiveCollapsed ? 'Show Archive' : 'Hide Archive';
+    };
+
+    window.toggleKitchenTallyCollapse = () => {
+      isKitchenTallyCollapsed = !isKitchenTallyCollapsed;
+      const panel = document.getElementById('kitchen-tally-panel');
+      const label = document.getElementById('tally-toggle-label');
+      if (panel) {
+        panel.style.display = isKitchenTallyCollapsed ? 'none' : 'grid';
+      }
+      if (label) {
+        label.innerText = isKitchenTallyCollapsed ? 'Show Tally' : 'Hide Tally';
+      }
+    };
+
+    window.fetchLiveOrders = async () => {
+      if (!isAdminAuthenticated) return;
+      try {
+        const res = await adminFetch('./api/orders');
+        if (res.ok) {
+          const parsed = await res.json();
+          liveOrders = Array.isArray(parsed) ? parsed : [];
+        } else if (res.status === 401) {
+          return;
+        }
+      } catch (e) {
+        console.warn("Backend orders fetch error, using memory fallback", e);
+      }
+
+      const incomingContainer = document.getElementById('incoming-orders-container');
+      const confirmedContainer = document.getElementById('confirmed-orders-container');
+      const tallyPanel = document.getElementById('kitchen-tally-panel');
+
+      const incomingOrders = liveOrders.filter(o => (o.status === 'incoming' || o.status === 'pending') && !o.delivered);
+      const confirmedOrders = liveOrders.filter(o => (o.status === 'confirmed' || o.status === 'this_week') && !o.delivered);
+      const deliveredOrders = liveOrders.filter(o => o.delivered === true || o.status === 'delivered');
+
+      // Update KPI Counters
+      const statIncoming = document.getElementById('stat-incoming-count');
+      const statConfirmed = document.getElementById('stat-confirmed-count');
+      const badgeIncoming = document.getElementById('badge-incoming-count');
+      const badgeConfirmed = document.getElementById('badge-confirmed-count');
+      const statUnits = document.getElementById('stat-units-count');
+      const statRev = document.getElementById('stat-weekly-rev');
+
+      if (statIncoming) statIncoming.innerText = incomingOrders.length;
+      if (statConfirmed) statConfirmed.innerText = confirmedOrders.length;
+      if (badgeIncoming) badgeIncoming.innerText = incomingOrders.length;
+      if (badgeConfirmed) badgeConfirmed.innerText = confirmedOrders.length;
+      const statDelivered = document.getElementById('stat-delivered-count');
+      const badgeDelivered = document.getElementById('badge-delivered-count');
+      if (statDelivered) statDelivered.innerText = deliveredOrders.length;
+      if (badgeDelivered) badgeDelivered.innerText = deliveredOrders.length;
+
+      // Calculate Confirmed Production Units & Revenue
+      let totalUnits = 0;
+      let totalRev = 0;
+      const itemTallyMap = {};
+
+      confirmedOrders.forEach(o => {
+        totalRev += (o.finalTotal || 0);
+        (o.items || []).forEach(it => {
+          const qty = parseInt(it.qty) || 0;
+          totalUnits += qty;
+          const key = it.name + (it.pref ? ` (${it.pref})` : '');
+          if (!itemTallyMap[key]) {
+            itemTallyMap[key] = { name: it.name, pref: it.pref || '', count: 0 };
+          }
+          itemTallyMap[key].count += qty;
+        });
+      });
+
+      if (statUnits) statUnits.innerText = totalUnits;
+      if (statRev) statRev.innerText = `₹${totalRev.toLocaleString('en-IN')}`;
+
+      // Render Kitchen Production Tally Panel
+      if (tallyPanel) {
+        const tallyKeys = Object.keys(itemTallyMap);
+        if (tallyKeys.length === 0) {
+          tallyPanel.innerHTML = `
+          <div class="col-span-full py-4 text-center text-xs text-white/50">
+            No confirmed orders yet this week. Once incoming orders are confirmed, product tally counts will appear here.
+          </div>
+        `;
+        } else {
+          let tallyHtml = '';
+          tallyKeys.forEach(key => {
+            const entry = itemTallyMap[key];
+            tallyHtml += `
+            <div class="tally-chip">
+              <div>
+                <div class="font-bold text-white text-xs">${escapeHtml(entry.name)}</div>
+                ${entry.pref ? `<div class="text-[10px] text-[#FFE28A] font-semibold">${escapeHtml(entry.pref)}</div>` : '<div class="text-[10px] text-white/40">Standard</div>'}
+              </div>
+              <div class="font-['JetBrains_Mono'] font-extrabold text-sm text-[#4ADE80] bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 rounded-lg">
+                ${Number(entry.count) || 0} ${entry.count === 1 ? 'unit' : 'units'}
+              </div>
+            </div>
+          `;
+          });
+          tallyPanel.innerHTML = tallyHtml;
+        }
+      }
+
+      const formatOrderItemsHtml = (items) => (items || []).map(it => {
+        const q = Number(it.qty) || 0;
+        const p = Number(it.price) || 0;
+        const noteBadge = it.cookingNote ? ` <span class="text-[#B8F3B0] font-semibold">[Note: ${escapeHtml(it.cookingNote)}]</span>` : '';
+        return `<span class="font-bold text-white">${q}x</span> ${escapeHtml(it.name)}${it.pref ? ` <span class="text-[#FFE28A]">(${escapeHtml(it.pref)})</span>` : ''}${noteBadge} (₹${p * q})`;
+      }).join(' · ');
+
+      // Render Section 1: Incoming Orders
+      if (incomingContainer) {
+        if (incomingOrders.length === 0) {
+          incomingContainer.innerHTML = `
+          <div class="text-center py-10 rounded-2xl bg-black/20 border border-white/5 text-white/50">
+            <svg class="w-10 h-10 mx-auto mb-2 text-white/30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            <p class="text-xs font-semibold">No pending incoming orders at this moment.</p>
+            <p class="text-[11px] text-white/40 mt-0.5">New orders from web app checkout or WhatsApp will appear here instantly.</p>
+          </div>
+        `;
+        } else {
+          let incHtml = '';
+          incomingOrders.forEach(o => {
+            const safeOrderId = escapeHtml(o.orderId);
+            const itemsList = formatOrderItemsHtml(o.items);
+            const isDirect = o.orderMethod === 'direct';
+            const isPaid = o.paymentStatus === 'paid_upi';
+
+            incHtml += `
+            <div class="order-card-incoming">
+              <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                <div class="space-y-2 flex-1">
+                  <!-- Header badges -->
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-['JetBrains_Mono'] font-bold text-sm text-[#FFE28A] bg-black/40 px-2.5 py-1 rounded-lg border border-white/10">${safeOrderId}</span>
+                    <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full ${isDirect ? 'bg-sky-500/20 text-sky-400 border border-sky-500/40' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'}">
+                      ${isDirect ? 'Direct In-App' : 'WhatsApp Order'}
+                    </span>
+                    <span class="text-xs font-semibold text-white/70 bg-white/5 px-2.5 py-0.5 rounded-full border border-white/10">${escapeHtml(o.deliverySociety || 'Society')}</span>
+                    <span class="text-xs text-white/50">${escapeHtml(o.slotText || 'Saturday')}</span>
+                  </div>
+
+                  <!-- Customer info -->
+                  <div>
+                    <div class="text-white font-bold text-sm flex items-center gap-2">
+                      <span>${escapeHtml(o.customerName || 'Customer')}</span>
+                      <a href="${escapeHtml(safeTelHref(o.customerPhone))}" class="font-['JetBrains_Mono'] text-white/70 text-xs hover:text-white underline">${escapeHtml(o.customerPhone || '')}</a>
+                    </div>
+                    <div class="text-xs text-white/60 mt-0.5 flex items-center gap-1.5">
+                      <svg class="w-3.5 h-3.5 text-white/40 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                      <span>${escapeHtml(o.deliveryAddress || 'Doorstep Delivery')}</span>
+                    </div>
+                  </div>
+
+                  <!-- Items list -->
+                  <div class="text-xs bg-black/50 p-2.5 rounded-xl border border-white/10 text-white/80 leading-relaxed">
+                    ${itemsList}
+                  </div>
+
+                  <!-- Payment Status Badge & Toggle -->
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <span class="text-[11px] font-bold px-3 py-1 rounded-full border ${isPaid ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40' : 'bg-amber-500/20 text-amber-400 border-amber-500/40'}">
+                      ${isPaid ? '🟢 Paid via UPI' : '🟠 Unpaid / Pay on Delivery'}
+                    </span>
+                    ${o.upiTxnRef ? `<span class="text-[10px] font-mono text-white/50 bg-black/40 px-2 py-0.5 rounded border border-white/10">Ref: ${escapeHtml(o.upiTxnRef)}</span>` : ''}
+                    <button type="button" class="text-[10.5px] font-semibold text-white/60 hover:text-white underline cursor-pointer ml-1" data-order-id="${safeOrderId}" onclick="togglePaymentStatus(this.dataset.orderId)">
+                      Toggle Paid/Unpaid
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Right Action Col -->
+                <div class="flex flex-row lg:flex-col items-center lg:items-end justify-between gap-3 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-white/10">
+                  <div class="text-right">
+                    <div class="text-[10px] uppercase font-bold text-white/40">Total Amount</div>
+                    <div class="font-['JetBrains_Mono'] font-black text-xl text-white">₹${Number(o.finalTotal) || 0}</div>
+                  </div>
+                  <button type="button" class="btn-gold text-xs py-2 px-4 shadow-lg flex items-center gap-1.5" data-order-id="${safeOrderId}" onclick="confirmAndAcceptOrder(this.dataset.orderId)">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>✓ Confirm &amp; Kitchen Accept</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+          });
+          incomingContainer.innerHTML = incHtml;
+        }
+      }
+
+      // Render Section 2: Confirmed This Week's Orders
+      if (confirmedContainer) {
+        if (confirmedOrders.length === 0) {
+          confirmedContainer.innerHTML = `
+          <div class="text-center py-10 rounded-2xl bg-black/20 border border-white/5 text-white/50">
+            <svg class="w-10 h-10 mx-auto mb-2 text-white/30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <p class="text-xs font-semibold">No confirmed orders for this week yet.</p>
+            <p class="text-[11px] text-white/40 mt-0.5">When you confirm orders from the Incoming list above, they automatically move here for production, packing &amp; dispatch.</p>
+          </div>
+        `;
+        } else {
+          let confHtml = '';
+          confirmedOrders.forEach(o => {
+            const safeOrderId = escapeHtml(o.orderId);
+            const itemsList = formatOrderItemsHtml(o.items);
+            const isKitchen = o.kitchenAccepted === true;
+            const isPacked = o.packed === true;
+            const isDelivered = o.delivered === true;
+            const isPaid = o.paymentStatus === 'paid_upi';
+
+            confHtml += `
+            <div class="order-card-confirmed">
+              <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                <div class="space-y-2.5 flex-1">
+                  <!-- Header badges -->
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-['JetBrains_Mono'] font-bold text-sm text-[#FFE28A] bg-black/40 px-2.5 py-1 rounded-lg border border-white/10">${safeOrderId}</span>
+                    <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+                      ✓ Confirmed for This Week
+                    </span>
+                    <span class="text-xs font-semibold text-white/70 bg-white/5 px-2.5 py-0.5 rounded-full border border-white/10">${escapeHtml(o.deliverySociety || 'Society')}</span>
+                    <span class="text-xs text-white/50">${escapeHtml(o.slotText || 'Saturday')}</span>
+                  </div>
+
+                  <!-- Customer info -->
+                  <div>
+                    <div class="text-white font-bold text-sm flex items-center gap-2">
+                      <span>${escapeHtml(o.customerName || 'Customer')}</span>
+                      <a href="${escapeHtml(safeTelHref(o.customerPhone))}" class="font-['JetBrains_Mono'] text-white/70 text-xs hover:text-white underline">${escapeHtml(o.customerPhone || '')}</a>
+                    </div>
+                    <div class="text-xs text-white/60 mt-0.5 flex items-center gap-1.5">
+                      <svg class="w-3.5 h-3.5 text-white/40 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                      <span>${escapeHtml(o.deliveryAddress || 'Doorstep Delivery')}</span>
+                    </div>
+                  </div>
+
+                  <!-- Items list -->
+                  <div class="text-xs bg-black/50 p-2.5 rounded-xl border border-white/10 text-white/80 leading-relaxed">
+                    ${itemsList}
+                  </div>
+
+                  <!-- Interactive Admin & Kitchen Checklist -->
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <button type="button" class="check-pill ${isKitchen ? 'checked' : ''}" data-order-id="${safeOrderId}" data-field="kitchenAccepted" onclick="toggleKitchenCheck(this.dataset.orderId, this.dataset.field)">
+                      <span>${isKitchen ? '✓ Kitchen Accepted' : '○ Kitchen Accept'}</span>
+                    </button>
+                    <button type="button" class="check-pill ${isPacked ? 'checked' : ''}" data-order-id="${safeOrderId}" data-field="packed" onclick="toggleKitchenCheck(this.dataset.orderId, this.dataset.field)">
+                      <span>${isPacked ? '✓ Packed &amp; Sealed' : '○ Packing'}</span>
+                    </button>
+                    <button type="button" class="check-pill ${isDelivered ? 'checked' : ''}" data-order-id="${safeOrderId}" data-field="delivered" onclick="toggleKitchenCheck(this.dataset.orderId, this.dataset.field)">
+                      <span>${isDelivered ? '✓ Delivered' : '○ Delivery'}</span>
+                    </button>
+                    <button type="button" class="check-pill ${isPaid ? 'checked' : ''}" data-order-id="${safeOrderId}" onclick="togglePaymentStatus(this.dataset.orderId)">
+                      <span>${isPaid ? '🟢 Paid (UPI)' : '🟠 Unpaid (COD)'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Right Col -->
+                <div class="flex flex-row lg:flex-col items-center lg:items-end justify-between gap-3 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-white/10">
+                  <div class="text-right">
+                    <div class="text-[10px] uppercase font-bold text-white/40">Total Amount</div>
+                    <div class="font-['JetBrains_Mono'] font-black text-xl text-white">₹${Number(o.finalTotal) || 0}</div>
+                  </div>
+                  <button type="button" class="btn-secondary text-[11px] py-1.5 px-3" data-order-id="${safeOrderId}" onclick="moveBackToIncoming(this.dataset.orderId)" title="Move back to incoming orders list">
+                    <span>↩ Revert to Incoming</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+          });
+          confirmedContainer.innerHTML = confHtml;
+        }
+      }
+
+      // Render Section 3: Completed & Delivered Orders Archive
+      const deliveredContainer = document.getElementById('delivered-orders-container');
+      if (deliveredContainer) {
+        if (deliveredOrders.length === 0) {
+          deliveredContainer.innerHTML = `
+          <div class="text-center py-8 rounded-2xl bg-black/20 border border-white/5 text-white/50">
+            <p class="text-xs font-semibold">No delivered orders in archive yet.</p>
+            <p class="text-[11px] text-white/40 mt-0.5">When orders in This Week's list are marked "Delivered", they automatically move here.</p>
+          </div>
+        `;
+        } else {
+          let delHtml = '';
+          deliveredOrders.forEach(o => {
+            const safeOrderId = escapeHtml(o.orderId);
+            const itemsList = formatOrderItemsHtml(o.items);
+            const isPaid = o.paymentStatus === 'paid_upi';
+            const orderDate = o.createdAt ? new Date(o.createdAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Previous Weekend';
+
+            delHtml += `
+            <div class="order-card-delivered">
+              <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                <div class="space-y-2.5 flex-1">
+                  <!-- Header badges -->
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-['JetBrains_Mono'] font-bold text-sm text-[#FFE28A] bg-black/40 px-2.5 py-1 rounded-lg border border-white/10">${safeOrderId}</span>
+                    <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40">
+                      ✓ Delivered &amp; Closed
+                    </span>
+                    <span class="text-xs font-semibold text-white/70 bg-white/5 px-2.5 py-0.5 rounded-full border border-white/10">${escapeHtml(o.deliverySociety || 'Society')}</span>
+                    <span class="text-xs text-white/50">${escapeHtml(o.slotText || 'Weekend')} (${escapeHtml(orderDate)})</span>
+                  </div>
+
+                  <!-- Customer info -->
+                  <div>
+                    <div class="text-white font-bold text-sm flex items-center gap-2">
+                      <span>${escapeHtml(o.customerName || 'Customer')}</span>
+                      <a href="${escapeHtml(safeTelHref(o.customerPhone))}" class="font-['JetBrains_Mono'] text-white/70 text-xs hover:text-white underline">${escapeHtml(o.customerPhone || '')}</a>
+                    </div>
+                    <div class="text-xs text-white/60 mt-0.5 flex items-center gap-1.5">
+                      <svg class="w-3.5 h-3.5 text-white/40 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                      <span>Served to: <strong>${escapeHtml(o.deliverySociety || '')}</strong> · ${escapeHtml(o.deliveryAddress || '')}</span>
+                    </div>
+                  </div>
+
+                  <!-- Items list -->
+                  <div class="text-xs bg-black/50 p-2.5 rounded-xl border border-white/10 text-white/80 leading-relaxed">
+                    ${itemsList}
+                  </div>
+
+                  <!-- Payment Status Badge -->
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <span class="text-[11px] font-bold px-3 py-1 rounded-full border ${isPaid ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40' : 'bg-amber-500/20 text-amber-400 border-amber-500/40'}">
+                      ${isPaid ? '🟢 Paid via UPI' : '🟠 Paid via Cash on Delivery'}
+                    </span>
+                    ${o.upiTxnRef ? `<span class="text-[10px] font-mono text-white/50 bg-black/40 px-2 py-0.5 rounded border border-white/10">Ref: ${escapeHtml(o.upiTxnRef)}</span>` : ''}
+                  </div>
+                </div>
+
+                <!-- Right Col -->
+                <div class="flex flex-row lg:flex-col items-center lg:items-end justify-between gap-3 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-white/10">
+                  <div class="text-right">
+                    <div class="text-[10px] uppercase font-bold text-white/40">Settled Total</div>
+                    <div class="font-['JetBrains_Mono'] font-black text-xl text-white">₹${Number(o.finalTotal) || 0}</div>
+                  </div>
+                  <button type="button" class="btn-secondary text-[11px] py-1.5 px-3" data-order-id="${safeOrderId}" data-field="delivered" onclick="toggleKitchenCheck(this.dataset.orderId, this.dataset.field)" title="Move back to active delivery list">
+                    <span>↩ Re-open to Active</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+          });
+          deliveredContainer.innerHTML = delHtml;
+        }
+      }
+    };
+
+    // Confirm order and move from Incoming to This Week's Orders
+    window.confirmAndAcceptOrder = async (orderId) => {
+      try {
+        const res = await adminFetch('./api/orders/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            orderId,
+            status: 'confirmed',
+            kitchenAccepted: true
+          })
+        });
+        if (res.ok) {
+          showToast(`Order ${orderId} confirmed & moved to This Week's Orders! 🎉`);
+        } else {
+          showToast('Failed to update order — check admin authentication.');
+          return;
+        }
+      } catch (e) {
+        showToast('Network error updating order.');
+        return;
+      }
+
+      try {
+        const bc = new BroadcastChannel('tealicious_orders');
+        bc.postMessage({ type: 'ORDER_UPDATED', orderId, status: 'confirmed' });
+        bc.close();
+      } catch (e) { }
+
+      await fetchLiveOrders();
+    };
+
+    // Toggle kitchen check fields (kitchenAccepted, packed, delivered)
+    window.toggleKitchenCheck = async (orderId, field) => {
+      const ord = liveOrders.find(o => o.orderId === orderId);
+      if (!ord) return;
+      const newVal = !ord[field];
+
+      try {
+        const res = await adminFetch('./api/orders/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            orderId,
+            [field]: newVal
+          })
+        });
+        if (!res.ok) {
+          showToast('Failed to update order status.');
+          return;
+        }
+        ord[field] = newVal;
+      } catch (e) {
+        showToast('Network error updating order.');
+        return;
+      }
+
+      const fieldLabel = field === 'kitchenAccepted' ? 'Kitchen acceptance' : field === 'packed' ? 'Packing status' : 'Delivery status';
+      showToast(`${fieldLabel} updated for ${orderId}`);
+      await fetchLiveOrders();
+    };
+
+    // Toggle payment status between paid_upi and unpaid
+    window.togglePaymentStatus = async (orderId) => {
+      const ord = liveOrders.find(o => o.orderId === orderId);
+      if (!ord) return;
+      const newStatus = ord.paymentStatus === 'paid_upi' ? 'unpaid' : 'paid_upi';
+
+      try {
+        const res = await adminFetch('./api/orders/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            orderId,
+            paymentStatus: newStatus
+          })
+        });
+        if (!res.ok) {
+          showToast('Failed to update payment status.');
+          return;
+        }
+        ord.paymentStatus = newStatus;
+      } catch (e) {
+        showToast('Network error updating payment status.');
+        return;
+      }
+
+      showToast(`Payment for ${orderId} marked as ${newStatus === 'paid_upi' ? 'Paid via UPI 🟢' : 'Unpaid 🟠'}`);
+      await fetchLiveOrders();
+    };
+
+    // Revert order back to incoming list
+    window.moveBackToIncoming = async (orderId) => {
+      try {
+        const res = await adminFetch('./api/orders/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            orderId,
+            status: 'incoming'
+          })
+        });
+        if (!res.ok) {
+          showToast('Failed to revert order.');
+          return;
+        }
+      } catch (e) {
+        showToast('Network error reverting order.');
+        return;
+      }
+
+      showToast(`Order ${orderId} moved back to Incoming Orders`);
+      await fetchLiveOrders();
+    };
+
+    // Download complete Delivery & Packing Manifest as CSV
+    window.downloadDeliveryManifest = () => {
+      const ordersToExport = liveOrders.filter(o => o.status === 'confirmed' || o.status === 'this_week');
+      const dataset = ordersToExport.length > 0 ? ordersToExport : liveOrders;
+
+      if (dataset.length === 0) {
+        showToast("No orders available to export.");
+        return;
+      }
+
+      const headers = [
+        "Order ID",
+        "Status",
+        "Customer Name",
+        "Phone",
+        "Society",
+        "Delivery Address",
+        "Delivery Slot",
+        "Items Summary",
+        "Total Units",
+        "Subtotal (INR)",
+        "Delivery Fee (INR)",
+        "Final Total (INR)",
+        "Payment Status",
+        "Payment Method",
+        "Order Channel",
+        "Kitchen Accepted",
+        "Packed",
+        "Delivered",
+        "Order Placed At"
+      ];
+
+      const escapeCsv = (str) => {
+        if (str === null || str === undefined) return '""';
+        let raw = String(str);
+        if (/^\s*[=+\-@\t\r]/.test(raw)) {
+          raw = `'${raw}`;
+        }
+        const s = raw.replace(/"/g, '""');
+        return `"${s}"`;
+      };
+
+      const rows = dataset.map(o => {
+        const itemsStr = (o.items || []).map(it => `${it.qty}x ${it.name}${it.pref ? ' (' + it.pref + ')' : ''}${it.cookingNote ? ' [Note: ' + it.cookingNote + ']' : ''}`).join('; ');
+        const totalUnits = (o.items || []).reduce((acc, it) => acc + (parseInt(it.qty) || 0), 0);
+
+        return [
+          escapeCsv(o.orderId),
+          escapeCsv(o.status),
+          escapeCsv(o.customerName),
+          escapeCsv(o.customerPhone),
+          escapeCsv(o.deliverySociety),
+          escapeCsv(o.deliveryAddress),
+          escapeCsv(o.slotText),
+          escapeCsv(itemsStr),
+          totalUnits,
+          o.subtotal || 0,
+          o.deliveryFee || 0,
+          o.finalTotal || 0,
+          escapeCsv(o.paymentStatus === 'paid_upi' ? 'Paid via UPI' : 'Unpaid / COD'),
+          escapeCsv(o.paymentMethod || 'upi'),
+          escapeCsv(o.orderMethod || 'direct'),
+          o.kitchenAccepted ? 'Yes' : 'No',
+          o.packed ? 'Yes' : 'No',
+          o.delivered ? 'Yes' : 'No',
+          escapeCsv(o.createdAt || '')
+        ].join(',');
+      });
+
+      const blob = new Blob(['\ufeff' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', blobUrl);
+      link.setAttribute('download', `Tealicious_Weekly_Delivery_Manifest_${Date.now()}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+      showToast("Delivery & Packing Manifest downloaded! 📁");
+    };
+
+    // Clear all orders (for fresh testing)
+    window.clearAllOrders = async () => {
+      if (!confirm("Are you sure you want to clear all orders? This will reset the live orders list to 0.")) return;
+      try {
+        const res = await adminFetch('./api/orders/clear', { method: 'POST' });
+        if (!res.ok) {
+          showToast("Failed to clear orders — check admin authentication.");
+          return;
+        }
+        liveOrders = [];
+        showToast("All orders cleared. Ready for fresh test orders! 🧹");
+        await fetchLiveOrders();
+        try {
+          const bc = new BroadcastChannel('tealicious_orders');
+          bc.postMessage({ type: 'ORDER_UPDATED' });
+          bc.close();
+        } catch (e) { }
+      } catch (e) {
+        console.warn("Failed to clear orders:", e);
+      }
+    };
+
+    // Cross-tab real-time listener
+    try {
+      const orderChannel = new BroadcastChannel('tealicious_orders');
+      orderChannel.onmessage = (event) => {
+        if (event.data && (event.data.type === 'NEW_ORDER' || event.data.type === 'ORDER_UPDATED')) {
+          if (isAdminAuthenticated) {
+            showToast("🔔 New live order update received!");
+            fetchLiveOrders();
+          }
+        }
+      };
+    } catch (e) { }
+
+    // Periodic background check every 15s (only while authenticated)
+    setInterval(() => {
+      if (isAdminAuthenticated) {
+        fetchLiveOrders();
+      }
+    }, 15000);
+
+    // Startup initialization
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadState();
+      const authenticated = await checkAdminAuth();
+      if (authenticated) {
+        await fetchLiveOrders();
+      }
+    });
+  </script>
+</body>
+
+</html>

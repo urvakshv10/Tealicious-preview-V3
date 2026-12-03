@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tealicious V3: Splash Variations</title>
+  <link rel="icon" type="image/png" href="./assets/logo_v3.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="./assets/gsap/gsap.min.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #FFFFFF;
+      --surface-soft: #F3F5F0;
+      --surface-botanical: #F1F6EA;
+      --surface-gold-wash: #FFF8D6;
+      --ink-primary: #122B0D;
+      --ink-secondary: #2B4525;
+      --ink-muted: #50684A;
+      --brand-green: #1A3E12;
+      --brand-green-hover: #245319;
+      --brand-leaf: #2E6514;
+      --brand-gold: #FBD30C;
+      --brand-gold-deep: #D9B100;
+      --border-subtle: #DFE6D8;
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--surface-soft);
+      color: var(--ink-primary);
+      min-height: 100dvh;
+      padding: 36px 24px 64px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 32px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .top-copy h1 {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3.2vw, 38px);
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.12;
+      margin-bottom: 8px;
+    }
+
+    .top-copy p {
+      font-size: 14px;
+      color: var(--ink-muted);
+      max-width: 560px;
+      line-height: 1.5;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      cursor: pointer;
+      white-space: nowrap;
+      border: 1px solid var(--brand-green);
+      background: var(--bg-canvas);
+      color: var(--brand-green);
+      transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--surface-botanical);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.97);
+    }
+
+    .ctrl-btn--primary {
+      background: var(--brand-green);
+      color: var(--bg-canvas);
+    }
+
+    .ctrl-btn--primary:hover {
+      background: var(--brand-green-hover);
+      color: var(--bg-canvas);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .grid {
+        grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      }
+    }
+
+    .variant-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .variant-meta {
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .variant-title {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.2;
+    }
+
+    .variant-desc {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    .replay-btn {
+      flex-shrink: 0;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+    }
+
+    .replay-btn:hover {
+      background: var(--surface-botanical);
+      border-color: var(--brand-green);
+    }
+
+    .replay-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Phone device frame */
+    .phone-frame {
+      width: 360px;
+      max-width: 100%;
+      height: 680px;
+      border-radius: 36px;
+      padding: 10px;
+      background: var(--ink-primary);
+      box-shadow: 0 24px 56px rgba(18, 43, 13, 0.2), 0 4px 14px rgba(18, 43, 13, 0.12);
+    }
+
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 28px;
+      overflow: hidden;
+      background: var(--bg-canvas);
+    }
+
+    /* Menu Underlay revealed as doors swing outwards */
+    .menu-underlay {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-canvas);
+      padding: 18px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 1;
+      transform-origin: center center;
+    }
+
+    .mock-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mock-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--brand-gold);
+    }
+
+    .mock-status {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--brand-green);
+      background: var(--surface-botanical);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 11px;
+      border-radius: 9999px;
+      white-space: nowrap;
+    }
+
+    .mock-menu-heading {
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    .mock-menu-heading span {
+      display: inline-block;
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      padding: 2px 10px 4px;
+      background: linear-gradient(transparent 58%, rgba(251, 211, 12, 0.72) 58%, rgba(251, 211, 12, 0.72) 92%, transparent 92%);
+    }
+
+    .mock-category {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-top: 2px;
+    }
+
+    .mock-category::before {
+      content: "";
+      width: 4px;
+      height: 16px;
+      border-radius: 4px;
+      background: var(--brand-green);
+    }
+
+    .mock-card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 8px 20px rgba(18, 43, 13, 0.06);
+    }
+
+    .mock-card-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mock-card-tag {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      background: var(--surface-gold-wash);
+      color: #6B4D00;
+      margin-bottom: 5px;
+    }
+
+    .mock-card-tag--green {
+      background: var(--brand-green);
+      color: #FFFFFF;
+    }
+
+    .mock-card-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 2px;
+    }
+
+    .mock-card-price {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin-bottom: 4px;
+    }
+
+    .mock-card-desc {
+      font-size: 11.5px;
+      line-height: 1.38;
+      color: var(--ink-muted);
+    }
+
+    .mock-card-media {
+      width: 72px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mock-card-img {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mock-stepper {
+      width: 68px;
+      height: 24px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-canvas);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      box-shadow: 0 4px 10px rgba(18, 43, 13, 0.08);
+    }
+
+    /* Splash Reveal Container (Outward 3D Double Doors) */
+    .splash-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      perspective: 1400px;
+      transform-style: preserve-3d;
+      overflow: hidden;
+    }
+
+    .door-left,
+    .door-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: calc(50% + 1px);
+      backface-visibility: hidden;
+      will-change: transform;
+    }
+
+    .door-left {
+      left: 0;
+      transform-origin: 0% 50%;
+    }
+
+    .door-right {
+      right: 0;
+      transform-origin: 100% 50%;
+    }
+
+    .splash-foreground {
+      position: relative;
+      z-index: 20;
+      width: 100%;
+      height: 100%;
+      padding: 40px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 22px;
+      pointer-events: auto;
+    }
+
+    .emblem-btn {
+      position: relative;
+      width: 142px;
+      height: 142px;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .emblem-btn:hover {
+      transform: scale(1.035);
+    }
+
+    .emblem-btn:active {
+      transform: scale(0.97);
+    }
+
+    .emblem-img {
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      position: relative;
+      z-index: 2;
+    }
+
+    .splash-tagline {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.32;
+      max-width: 240px;
+      letter-spacing: -0.01em;
+    }
+
+    .cta-btn {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      padding: 14px 26px;
+      border-radius: 9999px;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s ease, box-shadow 0.22s ease, background 0.18s ease;
+    }
+
+    .cta-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* ============================================================
+       VARIATION 1: Forest Velvet Monolith
+       Deep botanical forest gradient continuous across seam,
+       clean outer gold inset framing, marigold-gold CTA
+       ============================================================ */
+    #splash-v1 .door-left,
+    #splash-v1 .door-right {
+      background-image: radial-gradient(circle at 50% 44%, #245319 0%, #1A3E12 46%, #122B0D 100%);
+      background-size: 340px 100%;
+      background-repeat: no-repeat;
+    }
+
+    #splash-v1 .door-left {
+      background-position: left center;
+    }
+
+    #splash-v1 .door-right {
+      background-position: right center;
+    }
+
+    /* Architectural top/bottom hairline rules pinned to outer edges only (zero seam across center) */
+    #splash-v1 .door-left::before,
+    #splash-v1 .door-right::before {
+      content: "";
+      position: absolute;
+      top: 16px;
+      bottom: 16px;
+      pointer-events: none;
+      border-top: 1px solid rgba(251, 211, 12, 0.34);
+      border-bottom: 1px solid rgba(251, 211, 12, 0.34);
+    }
+
+    #splash-v1 .door-left::before {
+      left: 16px;
+      right: 0;
+      border-left: 1px solid rgba(251, 211, 12, 0.34);
+      border-top-left-radius: 18px;
+      border-bottom-left-radius: 18px;
+    }
+
+    #splash-v1 .door-right::before {
+      right: 16px;
+      left: 0;
+      border-right: 1px solid rgba(251, 211, 12, 0.34);
+      border-top-right-radius: 18px;
+      border-bottom-right-radius: 18px;
+    }
+
+    #splash-v1 .emblem-btn::before {
+      content: "";
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 211, 12, 0.28) 0%, rgba(251, 211, 12, 0) 70%);
+      z-index: 1;
+    }
+
+    #splash-v1 .emblem-img {
+      border: 2.5px solid rgba(251, 211, 12, 0.9);
+      box-shadow: 0 18px 40px rgba(10, 24, 7, 0.55);
+    }
+
+    #splash-v1 .splash-tagline {
+      color: #FFFFFF;
+    }
+
+    #splash-v1 .cta-btn {
+      background: var(--brand-gold);
+      color: var(--ink-primary);
+      box-shadow: 0 12px 28px rgba(10, 24, 7, 0.38);
+    }
+
+    #splash-v1 .cta-btn:hover {
+      background: #FFE047;
+      box-shadow: 0 16px 34px rgba(10, 24, 7, 0.48);
+    }
+
+    /* ============================================================
+       VARIATION 2: Botanical Dew Daylight
+       High-key #FFFFFF -> #F1F6EA botanical studio doors framed
+       along the outer perimeter in #1A3E12 forest green trim
+       ============================================================ */
+    #splash-v2 .door-left,
+    #splash-v2 .door-right {
+      background-image:
+        radial-gradient(circle at 50% 42%, rgba(251, 211, 12, 0.16) 0%, rgba(255, 255, 255, 0) 42%),
+        radial-gradient(circle at 50% 45%, #FFFFFF 0%, #F1F6EA 72%, #E6EFE0 100%);
+      background-size: 340px 100%;
+      background-repeat: no-repeat;
+    }
+
+    #splash-v2 .door-left {
+      background-position: left center;
+      box-shadow: inset 6px 0 0 var(--brand-green), inset 0 6px 0 var(--brand-green), inset 0 -6px 0 var(--brand-green);
+    }
+
+    #splash-v2 .door-right {
+      background-position: right center;
+      box-shadow: inset -6px 0 0 var(--brand-green), inset 0 6px 0 var(--brand-green), inset 0 -6px 0 var(--brand-green);
+    }
+
+    #splash-v2 .door-left::before,
+    #splash-v2 .door-right::before {
+      content: "";
+      position: absolute;
+      top: 14px;
+      bottom: 14px;
+      pointer-events: none;
+      border-top: 1px solid rgba(26, 62, 18, 0.22);
+      border-bottom: 1px solid rgba(26, 62, 18, 0.22);
+    }
+
+    #splash-v2 .door-left::before {
+      left: 14px;
+      right: 0;
+      border-left: 1px solid rgba(26, 62, 18, 0.22);
+      border-top-left-radius: 16px;
+      border-bottom-left-radius: 16px;
+    }
+
+    #splash-v2 .door-right::before {
+      right: 14px;
+      left: 0;
+      border-right: 1px solid rgba(26, 62, 18, 0.22);
+      border-top-right-radius: 16px;
+      border-bottom-right-radius: 16px;
+    }
+
+    #splash-v2 .emblem-img {
+      border: 2.5px solid var(--brand-green);
+      box-shadow: 0 18px 38px rgba(18, 43, 13, 0.14);
+    }
+
+    #splash-v2 .splash-tagline {
+      color: var(--ink-primary);
+    }
+
+    #splash-v2 .cta-btn {
+      background: var(--brand-green);
+      color: var(--brand-gold);
+      box-shadow: 0 12px 26px rgba(26, 62, 18, 0.22);
+    }
+
+    #splash-v2 .cta-btn:hover {
+      background: var(--brand-green-hover);
+      box-shadow: 0 16px 32px rgba(26, 62, 18, 0.3);
+    }
+
+    /* ============================================================
+       VARIATION 3: Saffron Chai Atmosphere Veil
+       Real studio photography spanning across both doors seamlessly,
+       scrimmed with deep #122B0D botanical wash + crisp gold CTA
+       ============================================================ */
+    #splash-v3 .door-left,
+    #splash-v3 .door-right {
+      background-image:
+        linear-gradient(180deg, rgba(18, 43, 13, 0.56) 0%, rgba(18, 43, 13, 0.42) 44%, rgba(18, 43, 13, 0.84) 70%, rgba(18, 43, 13, 0.94) 100%),
+        url('./assets/saffron_chai_1789566212835.jpg');
+      background-size: 340px 100%, 340px 100%;
+      background-repeat: no-repeat, no-repeat;
+    }
+
+    #splash-v3 .door-left {
+      background-position: left center, left center;
+    }
+
+    #splash-v3 .door-right {
+      background-position: right center, right center;
+    }
+
+    #splash-v3 .door-left::before,
+    #splash-v3 .door-right::before {
+      content: "";
+      position: absolute;
+      top: 14px;
+      bottom: 14px;
+      pointer-events: none;
+      border-top: 1.5px solid rgba(251, 211, 12, 0.48);
+      border-bottom: 1.5px solid rgba(251, 211, 12, 0.48);
+    }
+
+    #splash-v3 .door-left::before {
+      left: 14px;
+      right: 0;
+      border-left: 1.5px solid rgba(251, 211, 12, 0.48);
+      border-top-left-radius: 18px;
+      border-bottom-left-radius: 18px;
+    }
+
+    #splash-v3 .door-right::before {
+      right: 14px;
+      left: 0;
+      border-right: 1.5px solid rgba(251, 211, 12, 0.48);
+      border-top-right-radius: 18px;
+      border-bottom-right-radius: 18px;
+    }
+
+    #splash-v3 .emblem-btn::before {
+      content: "";
+      position: absolute;
+      inset: -16px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 211, 12, 0.32) 0%, rgba(251, 211, 12, 0) 70%);
+      z-index: 1;
+    }
+
+    #splash-v3 .emblem-img {
+      border: 2.5px solid var(--brand-gold);
+      box-shadow: 0 20px 44px rgba(10, 24, 7, 0.65);
+    }
+
+    #splash-v3 .splash-tagline {
+      color: #FFFFFF;
+      text-shadow: 0 2px 14px rgba(10, 24, 7, 0.72);
+    }
+
+    #splash-v3 .cta-btn {
+      background: var(--brand-gold);
+      color: var(--ink-primary);
+      box-shadow: 0 14px 30px rgba(10, 24, 7, 0.48);
+    }
+
+    #splash-v3 .cta-btn:hover {
+      background: #FFE047;
+      box-shadow: 0 18px 36px rgba(10, 24, 7, 0.56);
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="top-bar">
+      <div class="top-copy">
+        <h1>Tealicious Splash Variations</h1>
+        <p>Outward double-door reveals built strictly within the Tealicious brand palette. Tap inside any frame or trigger all three together.</p>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="ctrl-btn ctrl-btn--primary" id="btn-open-all">Open all three</button>
+        <button type="button" class="ctrl-btn" id="btn-replay-all">Reset all</button>
+      </div>
+    </header>
+
+    <section class="grid" aria-label="Three splash design variations">
+      <!-- VARIATION 1 -->
+      <article class="variant-col">
+        <div class="variant-meta">
+          <div>
+            <h2 class="variant-title">1. Forest Velvet</h2>
+            <p class="variant-desc">Deep canopy gradient with fine outer gold inset and vivid marigold CTA.</p>
+          </div>
+          <button type="button" class="replay-btn" data-replay="v1">Replay</button>
+        </div>
+
+        <div class="phone-frame" id="frame-v1">
+          <div class="phone-screen">
+            <div class="menu-underlay" id="underlay-v1">
+              <div class="mock-header">
+                <img src="./assets/logo_v3.png" alt="Tealicious" class="mock-logo" />
+                <span class="mock-status">Accepting Orders</span>
+              </div>
+              <div class="mock-menu-heading"><span>This Week's Menu</span></div>
+              <div class="mock-category">Chai &amp; Coolers</div>
+
+              <div class="mock-card">
+                <div class="mock-card-text">
+                  <span class="mock-card-tag">Bestseller</span>
+                  <div class="mock-card-title">Cutting Chai</div>
+                  <div class="mock-card-price">₹55</div>
+                  <div class="mock-card-desc">Assam CTC brewed with crushed ginger and green cardamom.</div>
+                </div>
+                <div class="mock-card-media">
+                  <img src="./assets/irani_chai_1789566113162.jpg" alt="Cutting Chai" class="mock-card-img" />
+                  <div class="mock-stepper">- 1 +</div>
+                </div>
+              </div>
+
+              <div class="mock-card">
+                <div class="mock-card-text">
+                  <span class="mock-card-tag mock-card-tag--green">House Special</span>
+                  <div class="mock-card-title">Lemon Iced Tea</div>
+                  <div class="mock-card-price">₹60</div>
+                  <div class="mock-card-desc">Chilled black tea infused with fresh lemon and mint.</div>
+                </div>
+                <div class="mock-card-media">
+                  <img src="./assets/iced_tea_1789566267001.jpg" alt="Lemon Iced Tea" class="mock-card-img" />
+                  <div class="mock-stepper">- 0 +</div>
+                </div>
+              </div>
+
+              <div class="mock-card">
+                <div class="mock-card-text">
+                  <div class="mock-card-title">Classic Bun Maska</div>
+                  <div class="mock-card-price">₹60</div>
+                  <div class="mock-card-desc">Salted churned butter melting inside warm Irani pav.</div>
+                </div>
+                <div class="mock-card-media">
+                  <img src="./assets/bun_maska_1789566225841.jpg" alt="Classic Bun Maska" class="mock-card-img" />
+                  <div class="mock-stepper">- 0 +</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="splash-overlay" id="splash-v1" data-variant="v1">
+              <div class="door-left"></div>
+              <div class="door-right"></div>
+              <div class="splash-foreground">
+                <button type="button" class="emblem-btn" data-open="v1" aria-label="Enter Tealicious Menu">
+                  <img src="./assets/logo_v3.png" alt="Tealicious emblem" class="emblem-img" />
+                </button>
+                <p class="splash-tagline">Small-batch chai &amp; warm bakes.</p>
+                <button type="button" class="cta-btn" data-open="v1">See this week's menu</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- VARIATION 2 -->
+      <article class="variant-col">
+        <div class="variant-meta">
+          <div>
+            <h2 class="variant-title">2. Botanical Dew</h2>
+            <p class="variant-desc">Crisp daylight center ringed in forest green doors with sunlit gold halo.</p>
+          </div>
+          <button type="button" class="replay-btn" data-replay="v2">Replay</button>
+        </div>
+
+        <div class="phone-frame" id="frame-v2">
+          <div class="phone-screen">
+            <div class="menu-underlay" id="underlay-v2">
+              <div class="mock-header">
+                <img src="./assets/logo_v3.png" alt="Tealicious" class="mock-logo" />
+                <span class="mock-status">Accepting Orders</span>
+              </div>
+              <div class="mock-menu-heading"><span>This Week's Menu</span></div>
+              <div class="mock-category">Chai &amp; Coolers</div>
+
+              <div class="mock-card">
+                <div class="mock-card-text">
+                  <span class="mock-card-tag">Bestseller</span>
+                  <div class="mock-card-title">Cutting Chai</div>
+                  <div class="mock-card-price">₹55</div>
+                  <div class="mock-card-desc">Assam CTC brewed with crushed ginger and green cardamom.</div>
+                </div>
+                <div class="mock-card-media">
+                  <img src="./assets/irani_chai_1789566113162.jpg" alt="Cutting Chai" class="mock-card-img" />
+                  <div class="mock-stepper">- 1 +</div>
+                </div>
+              </div>
+
+              <div class="mock-card">
+                <div class="mock-card-text">
+                  <span class="mock-card-tag mock-card-tag--green">House Special</span>
+                  <div class="mock-card-title">Lemon Iced Tea</div>
+                  <div class="mock-card-price">₹60</div>
+                  <div class="mock-card-desc">Chilled black tea infused with fresh lemon and mint.</div>
+                </div>
+                <div class="mock-card-media">
+                  <img src="./assets/iced_tea_1789566267001.jpg" alt="Lemon Iced Tea" class="mock-card-img" />
+                  <div class="mock-stepper">- 0 +</div>
+                </div>
+              </div>
+
+              <div class="mock-card">
+                <div class="mock-card-text">
+                  <div class="mock-card-title">Classic Bun Maska</div>
+                  <div class="mock-card-price">₹60</div>
+                  <div class="mock-card-desc">Salted churned butter melting inside warm Irani pav.</div>
+                </div>
+                <div class="mock-card-media">
+                  <img src="./assets/bun_maska_1789566225841.jpg" alt="Classic Bun Maska" class="mock-card-img" />
+                  <div class="mock-stepper">- 0 +</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="splash-overlay" id="splash-v2" data-variant="v2">
+              <div class="door-left"></div>
+              <div class="door-right"></div>
+              <div class="splash-foreground">
+                <button type="button" class="emblem-btn" data-open="v2" aria-label="Enter Tealicious Menu">
+                  <img src="./assets/logo_v3.png" alt="Tealicious emblem" class="emblem-img" />
+                </button>
+                <p class="splash-tagline">Brewed fresh for unhurried mornings.</p>
+                <button type="button" class="cta-btn" data-open="v2">See this week's menu</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- VARIATION 3 -->
+      <article class="variant-col">
+        <div class="variant-meta">
+          <div>
+            <h2 class="variant-title">3. Saffron Photography Veil</h2>
+            <p class="variant-desc">Studio chai photography split seamlessly across outward botanical doors.</p>
+          </div>
+          <button type="button" class="replay-btn" data-replay="v3">Replay</button>
+        </div>
+
+        <div class="phone-frame" id="frame-v3">
+          <div class="phone-screen">
+            <div class="menu-underlay" id="underlay-v3">
+              <div class="mock-header">
+                <img src="./assets/logo_v3.png" alt="Tealicious" class="mock-logo" />
+                <span class="mock-status">Accepting Orders</span>
+              </div>
+              <div class="mock-menu-heading"><span>This Week's Menu</span></div>
+              <div class="mock-category">Chai &amp; Coolers</div>
+
+              <div class="mock-card">
+                <div class="mock-card-text">
+                  <span class="mock-card-tag">Bestseller</span>
+                  <div class="mock-card-title">Cutting Chai</div>
+                  <div class="mock-card-price">₹55</div>
+                  <div class="mock-card-desc">Assam CTC brewed with crushed ginger and green cardamom.</div>
+                </div>
+                <div class="mock-card-media">
+                  <img src="./assets/irani_chai_1789566113162.jpg" alt="Cutting Chai" class="mock-card-img" />
+                  <div class="mock-stepper">- 1 +</div>
+                </div>
+              </div>
+
+              <div class="mock-card">
+                <div class="mock-card-text">
+                  <span class="mock-card-tag mock-card-tag--green">House Special</span>
+                  <div class="mock-card-title">Lemon Iced Tea</div>
+                  <div class="mock-card-price">₹60</div>
+                  <div class="mock-card-desc">Chilled black tea infused with fresh lemon and mint.</div>
+                </div>
+                <div class="mock-card-media">
+                  <img src="./assets/iced_tea_1789566267001.jpg" alt="Lemon Iced Tea" class="mock-card-img" />
+                  <div class="mock-stepper">- 0 +</div>
+                </div>
+              </div>
+
+              <div class="mock-card">
+                <div class="mock-card-text">
+                  <div class="mock-card-title">Classic Bun Maska</div>
+                  <div class="mock-card-price">₹60</div>
+                  <div class="mock-card-desc">Salted churned butter melting inside warm Irani pav.</div>
+                </div>
+                <div class="mock-card-media">
+                  <img src="./assets/bun_maska_1789566225841.jpg" alt="Classic Bun Maska" class="mock-card-img" />
+                  <div class="mock-stepper">- 0 +</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="splash-overlay" id="splash-v3" data-variant="v3">
+              <div class="door-left"></div>
+              <div class="door-right"></div>
+              <div class="splash-foreground">
+                <button type="button" class="emblem-btn" data-open="v3" aria-label="Enter Tealicious Menu">
+                  <img src="./assets/logo_v3.png" alt="Tealicious emblem" class="emblem-img" />
+                </button>
+                <p class="splash-tagline">Assam leaf, saffron &amp; warm Irani pav.</p>
+                <button type="button" class="cta-btn" data-open="v3">See this week's menu</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const timelines = {};
+
+    function resetSplit(id) {
+      const splash = document.getElementById('splash-' + id);
+      const underlay = document.getElementById('underlay-' + id);
+      if (!splash || !underlay) return;
+
+      if (timelines[id]) {
+        timelines[id].kill();
+        delete timelines[id];
+      }
+
+      splash.classList.remove('is-splitting');
+      splash.style.display = 'block';
+
+      const left = splash.querySelector('.door-left');
+      const right = splash.querySelector('.door-right');
+      const emblem = splash.querySelector('.emblem-btn');
+      const tagline = splash.querySelector('.splash-tagline');
+      const cta = splash.querySelector('.cta-btn');
+
+      gsap.set([left, right], { clearProps: 'transform,boxShadow,opacity' });
+      gsap.set([emblem, tagline, cta], { clearProps: 'transform,opacity' });
+      gsap.set(underlay, { clearProps: 'transform,opacity' });
+    }
+
+    function playSplit(id) {
+      const splash = document.getElementById('splash-' + id);
+      const underlay = document.getElementById('underlay-' + id);
+      if (!splash || splash.classList.contains('is-splitting')) return;
+
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const left = splash.querySelector('.door-left');
+      const right = splash.querySelector('.door-right');
+      const emblem = splash.querySelector('.emblem-btn');
+      const tagline = splash.querySelector('.splash-tagline');
+      const cta = splash.querySelector('.cta-btn');
+
+      splash.classList.add('is-splitting');
+
+      if (reduced) {
+        gsap.set(underlay, { scale: 1, opacity: 1 });
+        splash.style.display = 'none';
+        return;
+      }
+
+      gsap.set(underlay, { scale: 0.9, opacity: 0.35 });
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          splash.style.display = 'none';
+        }
+      });
+
+      timelines[id] = tl;
+
+      tl.to([cta, tagline], { opacity: 0, y: 10, scale: 0.95, duration: 0.22, ease: 'power2.in' }, 0)
+        .to(emblem, { y: -232, x: -116, scale: 0.18, duration: 0.68, ease: 'power2.inOut' }, 0.06)
+        .to(emblem, { opacity: 0, duration: 0.14 }, 0.62)
+        // Outward-opening double card doors (toward viewer: negative left rotateY, positive right rotateY)
+        .to(left, {
+          rotateY: -102,
+          xPercent: -42,
+          boxShadow: '16px 0 36px rgba(18, 43, 13, 0.28)',
+          duration: 0.86,
+          ease: 'power3.inOut'
+        }, 0.08)
+        .to(right, {
+          rotateY: 102,
+          xPercent: 42,
+          boxShadow: '-16px 0 36px rgba(18, 43, 13, 0.28)',
+          duration: 0.86,
+          ease: 'power3.inOut'
+        }, 0.08)
+        .to(underlay, { scale: 1, opacity: 1, duration: 0.74, ease: 'power3.out' }, 0.12);
+    }
+
+    document.querySelectorAll('[data-open]').forEach((btn) => {
+      btn.addEventListener('click', () => playSplit(btn.dataset.open));
+    });
+
+    document.querySelectorAll('[data-replay]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        resetSplit(btn.dataset.replay);
+      });
+    });
+
+    document.getElementById('btn-open-all').addEventListener('click', () => {
+      ['v1', 'v2', 'v3'].forEach((id, idx) => {
+        resetSplit(id);
+        setTimeout(() => playSplit(id), idx * 90);
+      });
+    });
+
+    document.getElementById('btn-replay-all').addEventListener('click', () => {
+      ['v1', 'v2', 'v3'].forEach(resetSplit);
+    });
+  </script>
+</body>
+</html>

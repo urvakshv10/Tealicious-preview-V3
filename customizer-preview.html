@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tealicious V3: Vertical Prefs &amp; Add-ons Variations</title>
+  <link rel="icon" type="image/png" href="./assets/logo_v3.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #FFFFFF;
+      --surface-soft: #F3F5F0;
+      --surface-botanical: #F1F6EA;
+      --surface-gold-wash: #FFF8D6;
+      --surface-gold-hover: #FFF2B2;
+      --ink-primary: #122B0D;
+      --ink-secondary: #2B4525;
+      --ink-muted: #50684A;
+      --brand-green: #1A3E12;
+      --brand-green-hover: #245319;
+      --brand-gold: #FBD30C;
+      --brand-amber-ink: #6B4D00;
+      --border-hairline: #E3EAE0;
+      --shadow-sheet: 0 24px 56px rgba(18, 43, 13, 0.2), 0 4px 16px rgba(18, 43, 13, 0.08);
+      --shadow-float: 0 10px 24px rgba(18, 43, 13, 0.07), 0 2px 6px rgba(18, 43, 13, 0.035);
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-brand: 'Playfair Display', Georgia, serif;
+      --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-ui);
+      background: var(--surface-soft);
+      color: var(--ink-primary);
+      padding: 36px 24px 72px;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding-bottom: 20px;
+      margin-bottom: 32px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .page-head h1 {
+      font-family: var(--font-brand);
+      font-size: clamp(26px, 3vw, 36px);
+      font-weight: 800;
+      color: var(--ink-primary);
+      line-height: 1.15;
+    }
+
+    .page-head p {
+      font-size: 14px;
+      color: var(--ink-muted);
+      margin-top: 6px;
+      max-width: 680px;
+      line-height: 1.5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 32px 26px;
+      justify-items: center;
+    }
+
+    .var-card {
+      width: 100%;
+      max-width: 392px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .var-caption h2 {
+      font-family: var(--font-brand);
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      line-height: 1.2;
+    }
+
+    .var-caption p {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+      line-height: 1.44;
+    }
+
+    /* Mobile viewport mock */
+    .phone-mock {
+      position: relative;
+      width: 100%;
+      height: 680px;
+      border-radius: 34px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #CBD6C7 0%, #8CA086 44%, #3D5636 100%);
+      box-shadow: var(--shadow-sheet);
+      border: 8px solid var(--ink-primary);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .blurred-menu-bg {
+      position: absolute;
+      inset: 0;
+      padding: 20px 16px;
+      opacity: 0.45;
+      filter: blur(6px);
+      pointer-events: none;
+    }
+
+    .blur-bar {
+      height: 74px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.72);
+      margin-bottom: 10px;
+    }
+
+    .sheet-modal {
+      position: relative;
+      height: 85%;
+      width: 100%;
+      background: var(--bg-canvas);
+      border-radius: 26px 26px 0 0;
+      box-shadow: 0 -12px 36px rgba(18, 43, 13, 0.24);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sheet-close {
+      position: absolute;
+      top: -48px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(18, 43, 13, 0.92);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .sheet-handle {
+      position: absolute;
+      top: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 38px;
+      height: 4px;
+      border-radius: 9999px;
+      background: rgba(26, 62, 18, 0.22);
+    }
+
+    /* Inline title + price header beside 72x72 blurred-corner dish photo */
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 16px 10px;
+      flex-shrink: 0;
+    }
+
+    .head-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .head-title {
+      font-family: var(--font-brand);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      line-height: 1.18;
+    }
+
+    .head-price {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--brand-green);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .head-img-wrap {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: var(--bg-canvas);
+      -webkit-mask-image: radial-gradient(ellipse 96% 96% at 50% 50%, #000 66%, rgba(0, 0, 0, 0.62) 86%, transparent 100%);
+      mask-image: radial-gradient(ellipse 96% 96% at 50% 50%, #000 66%, rgba(0, 0, 0, 0.62) 86%, transparent 100%);
+    }
+
+    .head-img-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: inset 0 0 12px 5px var(--bg-canvas);
+    }
+
+    .head-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sheet-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 6px 14px 12px;
+      scrollbar-width: none;
+    }
+
+    .sheet-body::-webkit-scrollbar { display: none; }
+
+    /* Footer bar */
+    .sheet-foot {
+      padding: 10px 14px 14px;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 96px;
+      height: 42px;
+      padding: 0 6px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--border-hairline);
+      background: var(--bg-canvas);
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--ink-primary);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .qty-btn:hover { background: var(--surface-botanical); }
+
+    .qty-num {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .add-cta {
+      flex: 1;
+      height: 42px;
+      border-radius: 9999px;
+      border: none;
+      background: var(--brand-green);
+      color: #FFFFFF;
+      padding: 0 14px;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background-color 0.25s ease, transform 0.2s var(--ease-spring);
+    }
+
+    .add-cta:hover { background: var(--brand-green-hover); }
+    .add-cta:active { transform: scale(0.98); }
+
+    .add-cta-price {
+      background: var(--brand-gold);
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 9999px;
+    }
+
+    .pill-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      background: var(--surface-gold-wash);
+      border: 1px solid rgba(180, 134, 0, 0.34);
+      color: var(--brand-amber-ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Reusable vertical indicators */
+    .v-radio {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid #B7C5B2;
+      background: var(--bg-canvas);
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .v-radio::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brand-gold);
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 0.2s ease, transform 0.2s var(--ease-spring);
+    }
+
+    .selected .v-radio {
+      border-color: var(--brand-green);
+      background: var(--brand-green);
+    }
+
+    .selected .v-radio::after {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .v-check {
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      border: 1.5px solid #B7C5B2;
+      background: var(--bg-canvas);
+      display: inline-grid;
+      place-items: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--brand-gold);
+      flex-shrink: 0;
+    }
+
+    .selected .v-check {
+      border-color: var(--brand-green);
+      background: var(--brand-green);
+    }
+
+    /* ================================================================
+       VARIATION 1: Left Sticky Pref Index + Full Vertical Option Stack
+       ================================================================ */
+    .v1-shell {
+      display: flex;
+      gap: 10px;
+      height: 100%;
+    }
+
+    .v1-sidebar {
+      width: 88px;
+      flex-shrink: 0;
+      background: var(--surface-botanical);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      height: fit-content;
+    }
+
+    .v1-nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 8px 8px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background-color 0.24s ease, box-shadow 0.24s ease;
+    }
+
+    .v1-nav-btn.active {
+      background: var(--bg-canvas);
+      box-shadow: var(--shadow-float);
+    }
+
+    .v1-nav-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .v1-nav-picked {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--brand-green);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .v1-list-col {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-right: 1px;
+      scrollbar-width: none;
+    }
+
+    .v1-list-col::-webkit-scrollbar { display: none; }
+
+    .v1-group-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+
+    .v1-group-note {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .v1-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .v-row {
+      width: 100%;
+      min-height: 39px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1.25px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-spring);
+    }
+
+    .v-row:hover { border-color: var(--brand-green); }
+
+    .v-row.selected {
+      background: var(--surface-gold-wash);
+      border-color: var(--brand-green);
+    }
+
+    .v-row-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .v-row-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.25;
+    }
+
+    .v-row.selected .v-row-name { font-weight: 700; }
+
+    /* ================================================================
+       VARIATION 2: Editorial Left-Margin Group Labels + Right Stack
+       ================================================================ */
+    .v2-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .v2-band {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .v2-band:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .v2-side-meta {
+      width: 92px;
+      flex-shrink: 0;
+      padding-top: 8px;
+    }
+
+    .v2-side-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      line-height: 1.25;
+    }
+
+    .v2-side-rule {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .v2-rows-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    /* ================================================================
+       VARIATION 3: Two Vertical Columns (Prefs Left · Add-ons Right)
+       ================================================================ */
+    .v3-dual-vert {
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 10px;
+      height: 100%;
+    }
+
+    .v3-left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .v3-right-dock {
+      background: var(--surface-botanical);
+      border: 1px solid rgba(26, 62, 18, 0.12);
+      border-radius: 16px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      height: fit-content;
+    }
+
+    .v3-col-heading {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--brand-green);
+      margin-bottom: 5px;
+    }
+
+    .v3-addon-card {
+      width: 100%;
+      padding: 10px 9px;
+      border-radius: 12px;
+      border: 1.25px solid rgba(26, 62, 18, 0.14);
+      background: var(--bg-canvas);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.22s var(--ease-spring);
+    }
+
+    .v3-addon-card:hover { transform: translateY(-1px); border-color: var(--brand-green); }
+
+    .v3-addon-card.selected {
+      background: var(--brand-gold);
+      border-color: var(--brand-green);
+      box-shadow: var(--shadow-float);
+    }
+
+    .v3-addon-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.25;
+    }
+
+    .v3-addon-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--brand-green);
+    }
+
+    /* ================================================================
+       VARIATION 4: Vertical Collapsible Groups + Inline Side Summary
+       ================================================================ */
+    .v4-acc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .v4-acc-card {
+      border-radius: 14px;
+      border: 1.25px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      overflow: hidden;
+    }
+
+    .v4-acc-head {
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .v4-acc-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .v4-acc-side {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--brand-green);
+    }
+
+    .v4-acc-body {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    /* ================================================================
+       VARIATION 5: Left Botanical Accent Rail + Borderless Clean Rows
+       ================================================================ */
+    .v5-ledger {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .v5-block {
+      position: relative;
+      padding-left: 12px;
+      border-left: 2.5px solid rgba(26, 62, 18, 0.22);
+    }
+
+    .v5-block.is-active {
+      border-left-color: var(--brand-green);
+    }
+
+    .v5-block-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 5px;
+    }
+
+    .v5-block-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .v5-block-picked {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .v5-clean-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .v5-clean-row {
+      width: 100%;
+      min-height: 36px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .v5-clean-row:hover { background: var(--surface-botanical); }
+
+    .v5-clean-row.selected {
+      background: var(--surface-gold-wash);
+      border-color: var(--brand-green);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="page-head">
+      <div>
+        <h1>Customizer Drawer: 5 Vertical Options &amp; Side Variations</h1>
+        <p>Full vertical option stacks built for longer choice labels, paired with the inline <strong>Lemon Iced Tea + ₹60</strong> header and 72px blurred-corner right dish photo. Tap any option or sidebar section to test live pricing.</p>
+      </div>
+    </header>
+
+    <section class="grid" id="preview-grid"></section>
+  </main>
+
+  <script>
+    const ITEM = {
+      name: 'Lemon Iced Tea',
+      basePrice: 60,
+      img: './assets/iced_tea_1789566267001.jpg',
+      sweetness: [
+        { name: 'Regular Sweet', short: 'Regular', price: 0 },
+        { name: 'Less Sweet', short: 'Less Sweet', price: 0 },
+        { name: 'Unsweetened', short: 'Unsweetened', price: 0 }
+      ],
+      serving: [
+        { name: 'Chilled Tall Glass', short: 'Tall Glass', price: 0 },
+        { name: 'Takeaway Sipper', short: 'Sipper +₹25', price: 25 }
+      ],
+      addons: [
+        { name: 'Extra Fresh Mint', price: 5 },
+        { name: 'Extra Lime Wedge', price: 5 }
+      ]
+    };
+
+    const VARIATIONS = [
+      {
+        id: 'v1',
+        title: '1. Left Sticky Pref Index + Vertical Stack',
+        desc: 'Compact rail on the left shows active choices and switches focus across full-width vertical option lists on the right.'
+      },
+      {
+        id: 'v2',
+        title: '2. Left Group Titles + Vertical Option Column',
+        desc: 'Category labels sit cleanly in a slim left gutter while every option stays full-width and vertical on the right.'
+      },
+      {
+        id: 'v3',
+        title: '3. Dual Vertical Columns: Prefs Left & Add-ons Right',
+        desc: 'Required single-choice prefs stack vertically on the left while Garnish Add-ons stack inside a Botanical Dew column on the side.'
+      },
+      {
+        id: 'v4',
+        title: '4. Vertical Collapsible Groups + Side Summary',
+        desc: 'Every group shows its picked choice on the right side header, expanding cleanly downward for full vertical options when tapped.'
+      },
+      {
+        id: 'v5',
+        title: '5. Botanical Spine + Borderless Vertical Ledger',
+        desc: 'Vertical forest-green spine anchors high-readability borderless rows with right-aligned price tags and minimal box clutter.'
+      }
+    ];
+
+    const stateMap = {};
+    VARIATIONS.forEach((v) => {
+      stateMap[v.id] = {
+        activeGroup: 'sweetness',
+        expanded: { sweetness: false, serving: true, addons: true },
+        sweetness: 'Regular Sweet',
+        serving: 'Chilled Tall Glass',
+        addons: {},
+        qty: 1
+      };
+    });
+
+    function computeTotal(id) {
+      const s = stateMap[id];
+      const sw = ITEM.sweetness.find((o) => o.name === s.sweetness)?.price || 0;
+      const sv = ITEM.serving.find((o) => o.name === s.serving)?.price || 0;
+      const ad = Object.entries(s.addons).reduce((sum, [k, on]) => {
+        if (!on) return sum;
+        const found = ITEM.addons.find((o) => o.name === k);
+        return sum + (found ? found.price : 0);
+      }, 0);
+      return (ITEM.basePrice + sw + sv + ad) * s.qty;
+    }
+
+    function renderVerticalRow(vid, group, opt, isMulti, isSelected, rowClass = 'v-row') {
+      return `
+        <button type="button" class="${rowClass} ${isSelected ? 'selected' : ''}" data-vid="${vid}" data-group="${group}" data-name="${opt.name}">
+          <span class="v-row-left">
+            <span class="${isMulti ? 'v-check' : 'v-radio'}">${isMulti && isSelected ? '✓' : ''}</span>
+            <span class="v-row-name">${opt.name}</span>
+          </span>
+          ${opt.price > 0 ? `<span class="pill-tag">+₹${opt.price}</span>` : ''}
+        </button>`;
+    }
+
+    function renderBody(id) {
+      const s = stateMap[id];
+      const addonCount = Object.values(s.addons).filter(Boolean).length;
+
+      if (id === 'v1') {
+        return `
+          <div class="v1-shell">
+            <aside class="v1-sidebar">
+              <button type="button" class="v1-nav-btn ${s.activeGroup === 'sweetness' ? 'active' : ''}" data-vid="v1" data-jump="sweetness">
+                <span class="v1-nav-label">Sweetness</span>
+                <span class="v1-nav-picked">${s.sweetness.split(' ')[0]}</span>
+              </button>
+              <button type="button" class="v1-nav-btn ${s.activeGroup === 'serving' ? 'active' : ''}" data-vid="v1" data-jump="serving">
+                <span class="v1-nav-label">Serving</span>
+                <span class="v1-nav-picked">${s.serving.includes('Sipper') ? 'Sipper +₹25' : 'Tall Glass'}</span>
+              </button>
+              <button type="button" class="v1-nav-btn ${s.activeGroup === 'addons' ? 'active' : ''}" data-vid="v1" data-jump="addons">
+                <span class="v1-nav-label">Garnish</span>
+                <span class="v1-nav-picked">${addonCount > 0 ? addonCount + ' added' : 'Optional'}</span>
+              </button>
+            </aside>
+            <div class="v1-list-col" id="v1-scroll">
+              <div data-section="sweetness">
+                <div class="v1-group-label"><span>Sweetness Level</span><span class="v1-group-note">Pick 1</span></div>
+                <div class="v1-stack">
+                  ${ITEM.sweetness.map((o) => renderVerticalRow('v1', 'sweetness', o, false, s.sweetness === o.name)).join('')}
+                </div>
+              </div>
+              <div data-section="serving">
+                <div class="v1-group-label"><span>Serving Style</span><span class="v1-group-note">Pick 1</span></div>
+                <div class="v1-stack">
+                  ${ITEM.serving.map((o) => renderVerticalRow('v1', 'serving', o, false, s.serving === o.name)).join('')}
+                </div>
+              </div>
+              <div data-section="addons">
+                <div class="v1-group-label"><span>Garnish Add-ons</span><span class="v1-group-note">Optional</span></div>
+                <div class="v1-stack">
+                  ${ITEM.addons.map((o) => renderVerticalRow('v1', 'addons', o, true, !!s.addons[o.name])).join('')}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (id === 'v2') {
+        return `
+          <div class="v2-sections">
+            <div class="v2-band">
+              <div class="v2-side-meta">
+                <div class="v2-side-title">Sweetness Level</div>
+                <div class="v2-side-rule">Pick 1</div>
+              </div>
+              <div class="v2-rows-col">
+                ${ITEM.sweetness.map((o) => renderVerticalRow('v2', 'sweetness', o, false, s.sweetness === o.name)).join('')}
+              </div>
+            </div>
+            <div class="v2-band">
+              <div class="v2-side-meta">
+                <div class="v2-side-title">Serving Style</div>
+                <div class="v2-side-rule">Pick 1</div>
+              </div>
+              <div class="v2-rows-col">
+                ${ITEM.serving.map((o) => renderVerticalRow('v2', 'serving', o, false, s.serving === o.name)).join('')}
+              </div>
+            </div>
+            <div class="v2-band">
+              <div class="v2-side-meta">
+                <div class="v2-side-title">Garnish Add-ons</div>
+                <div class="v2-side-rule">Optional</div>
+              </div>
+              <div class="v2-rows-col">
+                ${ITEM.addons.map((o) => renderVerticalRow('v2', 'addons', o, true, !!s.addons[o.name])).join('')}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (id === 'v3') {
+        return `
+          <div class="v3-dual-vert">
+            <div class="v3-left-col">
+              <div>
+                <div class="v3-col-heading">Sweetness Level</div>
+                <div class="v1-stack">
+                  ${ITEM.sweetness.map((o) => renderVerticalRow('v3', 'sweetness', o, false, s.sweetness === o.name)).join('')}
+                </div>
+              </div>
+              <div>
+                <div class="v3-col-heading">Serving Style</div>
+                <div class="v1-stack">
+                  ${ITEM.serving.map((o) => renderVerticalRow('v3', 'serving', o, false, s.serving === o.name)).join('')}
+                </div>
+              </div>
+            </div>
+            <aside class="v3-right-dock">
+              <div class="v3-col-heading">Garnish Add-ons</div>
+              ${ITEM.addons.map((o) => {
+                const on = !!s.addons[o.name];
+                return `
+                  <button type="button" class="v3-addon-card ${on ? 'selected' : ''}" data-vid="v3" data-group="addons" data-name="${o.name}">
+                    <span class="v3-addon-title">${o.name}</span>
+                    <span class="v3-addon-bottom">
+                      <span>+₹${o.price}</span>
+                      <span>${on ? 'Added' : '+ Add'}</span>
+                    </span>
+                  </button>`;
+              }).join('')}
+            </aside>
+          </div>`;
+      }
+
+      if (id === 'v4') {
+        const groups = [
+          { key: 'sweetness', title: 'Sweetness Level', picked: s.sweetness, list: ITEM.sweetness, multi: false },
+          { key: 'serving', title: 'Serving Style', picked: s.serving, list: ITEM.serving, multi: false },
+          { key: 'addons', title: 'Garnish Add-ons', picked: addonCount > 0 ? addonCount + ' added' : 'None added', list: ITEM.addons, multi: true }
+        ];
+        return `
+          <div class="v4-acc-list">
+            ${groups.map((g) => {
+              const open = !!s.expanded[g.key];
+              return `
+                <div class="v4-acc-card">
+                  <button type="button" class="v4-acc-head" data-vid="v4" data-toggle="${g.key}">
+                    <span class="v4-acc-title">${g.title}</span>
+                    <span class="v4-acc-side">
+                      <span>${g.picked}</span>
+                      <span>${open ? '−' : '+'}</span>
+                    </span>
+                  </button>
+                  ${open ? `
+                    <div class="v4-acc-body">
+                      ${g.list.map((o) => renderVerticalRow('v4', g.key, o, g.multi, g.multi ? !!s.addons[o.name] : s[g.key] === o.name)).join('')}
+                    </div>` : ''}
+                </div>`;
+            }).join('')}
+          </div>`;
+      }
+
+      // v5
+      return `
+        <div class="v5-ledger">
+          <div class="v5-block is-active">
+            <div class="v5-block-head">
+              <span class="v5-block-title">Sweetness Level</span>
+              <span class="v5-block-picked">${s.sweetness}</span>
+            </div>
+            <div class="v5-clean-list">
+              ${ITEM.sweetness.map((o) => renderVerticalRow('v5', 'sweetness', o, false, s.sweetness === o.name, 'v5-clean-row')).join('')}
+            </div>
+          </div>
+          <div class="v5-block is-active">
+            <div class="v5-block-head">
+              <span class="v5-block-title">Serving Style</span>
+              <span class="v5-block-picked">${s.serving}</span>
+            </div>
+            <div class="v5-clean-list">
+              ${ITEM.serving.map((o) => renderVerticalRow('v5', 'serving', o, false, s.serving === o.name, 'v5-clean-row')).join('')}
+            </div>
+          </div>
+          <div class="v5-block ${addonCount > 0 ? 'is-active' : ''}">
+            <div class="v5-block-head">
+              <span class="v5-block-title">Garnish Add-ons</span>
+              <span class="v5-block-picked">${addonCount > 0 ? addonCount + ' selected' : 'Optional'}</span>
+            </div>
+            <div class="v5-clean-list">
+              ${ITEM.addons.map((o) => renderVerticalRow('v5', 'addons', o, true, !!s.addons[o.name], 'v5-clean-row')).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderCard(v) {
+      const s = stateMap[v.id];
+      return `
+        <article class="var-card" id="card-${v.id}">
+          <div class="var-caption">
+            <h2>${v.title}</h2>
+            <p>${v.desc}</p>
+          </div>
+          <div class="phone-mock">
+            <div class="blurred-menu-bg" aria-hidden="true">
+              <div class="blur-bar"></div>
+              <div class="blur-bar"></div>
+            </div>
+            <div class="sheet-modal">
+              <button type="button" class="sheet-close" aria-label="Close">✕</button>
+              <div class="sheet-head">
+                <div class="sheet-handle"></div>
+                <div class="head-meta">
+                  <div class="head-title">${ITEM.name}</div>
+                  <div class="head-price">₹${ITEM.basePrice}</div>
+                </div>
+                <div class="head-img-wrap">
+                  <img src="${ITEM.img}" alt="${ITEM.name}" />
+                </div>
+              </div>
+              <div class="sheet-body" id="body-${v.id}">
+                ${renderBody(v.id)}
+              </div>
+              <div class="sheet-foot">
+                <div class="qty-box">
+                  <button type="button" class="qty-btn" data-qty-id="${v.id}" data-delta="-1" aria-label="Decrease">−</button>
+                  <span class="qty-num" id="qty-${v.id}">${s.qty}</span>
+                  <button type="button" class="qty-btn" data-qty-id="${v.id}" data-delta="1" aria-label="Increase">+</button>
+                </div>
+                <button type="button" class="add-cta">
+                  <span>Add to order</span>
+                  <span class="add-cta-price" id="total-${v.id}">₹${computeTotal(v.id)}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    document.getElementById('preview-grid').innerHTML = VARIATIONS.map(renderCard).join('');
+
+    document.addEventListener('click', (e) => {
+      const jump = e.target.closest('[data-jump]');
+      if (jump) {
+        const vid = jump.dataset.vid;
+        const secKey = jump.dataset.jump;
+        stateMap[vid].activeGroup = secKey;
+        document.getElementById('body-' + vid).innerHTML = renderBody(vid);
+        const secEl = document.querySelector(`#body-${vid} [data-section="${secKey}"]`);
+        if (secEl) secEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+
+      const toggle = e.target.closest('[data-toggle]');
+      if (toggle) {
+        const vid = toggle.dataset.vid;
+        const key = toggle.dataset.toggle;
+        stateMap[vid].expanded[key] = !stateMap[vid].expanded[key];
+        document.getElementById('body-' + vid).innerHTML = renderBody(vid);
+        return;
+      }
+
+      const opt = e.target.closest('[data-group]');
+      if (opt) {
+        const { vid, group, name } = opt.dataset;
+        if (group === 'addons') {
+          stateMap[vid].addons[name] = !stateMap[vid].addons[name];
+        } else {
+          stateMap[vid][group] = name;
+        }
+        if (vid === 'v1') stateMap.v1.activeGroup = group;
+        document.getElementById('body-' + vid).innerHTML = renderBody(vid);
+        document.getElementById('total-' + vid).innerText = '₹' + computeTotal(vid);
+        return;
+      }
+
+      const qBtn = e.target.closest('[data-qty-id]');
+      if (qBtn) {
+        const vid = qBtn.dataset.qtyId;
+        stateMap[vid].qty = Math.max(1, stateMap[vid].qty + Number(qBtn.dataset.delta));
+        document.getElementById('qty-' + vid).innerText = stateMap[vid].qty;
+        document.getElementById('total-' + vid).innerText = '₹' + computeTotal(vid);
+      }
+    });
+  </script>
+</body>
+</html>
